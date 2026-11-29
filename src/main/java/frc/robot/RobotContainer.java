@@ -8,7 +8,6 @@ import java.io.File;
 
 import com.pathplanner.lib.auto.NamedCommands;
 
-import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Filesystem;
@@ -30,6 +29,7 @@ import frc.robot.util.stateStuff.StateBase;
 import frc.robot.util.stateStuff.StatefulSubsystem;
 import frc.vision.LimelightOdometrySource;
 import frc.vision.OdometrySource;
+import frc.vision.PhotonObjectSource;
 
 public class RobotContainer extends StatefulSubsystem {
   // Sent to NetworkTables to allow the drive team to select multiple auto
@@ -50,17 +50,24 @@ public class RobotContainer extends StatefulSubsystem {
   // Reference the command manager when actually commanding the swerve
   public final SwerveCommandManager swerveCommander = new SwerveCommandManager(swerve);
   public final ExampleSubsystem exampleSubsystem = new ExampleSubsystem();
-  // public final Indexer indexerSubsystem = new Indexer();
-  // public final Intake intakeSubsystem = new Intake();
+  public final Indexer indexerSubsystem = new Indexer();
+  public final Intake intakeSubsystem = new Intake();
 
-  public final OdometrySource limelight = new LimelightOdometrySource(OdometryConstants.REGULAR, "The Limelight",
+  public final OdometrySource limelight = new LimelightOdometrySource("The Limelight",OdometryConstants.REGULAR,
       swerve,
       OdometryConstants.ll1forwardOffset, OdometryConstants.ll1sideOffset, OdometryConstants.ll1upOffset,
       OdometryConstants.ll1rollOffset, OdometryConstants.ll1pitchOffset,
       OdometryConstants.ll1yawOffset);
 
+  public final PhotonObjectSource photonCam = new PhotonObjectSource("Obj Detector",
+      swerve, OdometryConstants.pv1Offset);
+
   public RobotContainer() {
     super("Robot");
+
+    swerve.addOdometrySource(limelight);
+
+    swerve.resetPoseFromVision();
 
     autoChooser = new SendableChooser<>();
 
@@ -74,9 +81,10 @@ public class RobotContainer extends StatefulSubsystem {
 
     SmartDashboard.putData("Auto Chooser", autoChooser);
     SmartDashboard.putData("FieldPointDisplay", new FieldPointDisplay());
-    putOnDashboard();
+    
 
     runNextCommand(new State.IdleOutake(this), true);
+    putOnDashboard();
   }
 
   /**
@@ -99,12 +107,11 @@ public class RobotContainer extends StatefulSubsystem {
     builder.addDoubleProperty("gameTime", () -> Timer.getMatchTime(), null);
 
     // Carrot Count
-    builder.addIntegerProperty("carrotCount", () -> State.StateVariables.getCarrotCount(), null);
+    builder.addIntegerProperty("carrotCount", () -> indexerSubsystem.getLocalCounter(), (john)->indexerSubsystem.setLocalCounter(john));
 
-    Pose2d pose = swerve.getPose();
     // X, Y, Rotation (meters, meters, radians)
-    builder.addDoubleArrayProperty("robotPosition", () -> new double[] { pose.getMeasureX().baseUnitMagnitude(),
-        pose.getMeasureY().baseUnitMagnitude(), pose.getRotation().getRadians() }, null);
+    builder.addDoubleArrayProperty("robotPosition", () -> new double[] { swerve.getPose().getMeasureX().baseUnitMagnitude(),
+        swerve.getPose().getMeasureY().baseUnitMagnitude(), swerve.getPose().getRotation().getRadians() }, null);
     builder.addBooleanProperty("zeroGyroTrigger", () -> false, (v) -> {
       // Reset the gyro if this value is set to true.
       if (v) {
@@ -115,25 +122,18 @@ public class RobotContainer extends StatefulSubsystem {
     builder.addStringProperty("gameState", () -> currentGameState.name(), null);
   }
 
-  // helper run in perioidic to get the upated gameState
   GameState determineGameState() {
-    double time = DriverStation.getMatchTime();
-    // until 2:20, auto
-    if (time >= 140) {
+    if (DriverStation.isAutonomous()) {
       return GameState.AUTONOMOUS;
-    } else if (time <= 30) {
-      // Final 30s are endgame.
-      return GameState.ENDGAME;
-    } else {
-      String data = DriverStation.getGameSpecificMessage();
-      if (data.length() == 0) {
-        // in this case the FMS is bugged...
-        // would rather avoid the crash though.
-        return GameState.TELEOPERATED;
-      } else {
-        return GameState.TELEOPERATED;
-      }
     }
+
+    double time = DriverStation.getMatchTime();
+    // Final 20s of Teleop are Endgame (time >= 0 prevents false triggers when testing without FMS)
+    if (DriverStation.isTeleop() && time >= 0 && time <= 20) {
+      return GameState.ENDGAME;
+    }
+
+    return GameState.TELEOPERATED;
   }
 
   /**
@@ -150,6 +150,7 @@ public class RobotContainer extends StatefulSubsystem {
   @Override
   public void periodic() {
     currentGameState = determineGameState();
+    photonCam.update();
     super.periodic();
 
     // For the "pressed" methods to work you need to have them be polled every

@@ -1,24 +1,121 @@
 package frc.robot;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.ParallelRaceGroup;
+import edu.wpi.first.wpilibj2.command.WaitCommand;
+import edu.wpi.first.wpilibj2.command.WaitUntilCommand;
 import frc.robot.util.Constants.OdometryConstants;
 import frc.robot.util.Constants.SwerveConstants;
 import frc.robot.util.stateStuff.StateBase;
+import frc.vision.PhotonObjectSource;
 
 //Provide static classes representing robot-wide states here
 public class State {
-    /**
-     * Variables which multiple states or subsystems need to access go here
-     */
+
+    public static Command johnIntakeAutoCommand(RobotContainer robot) {
+        final double PROBE_ORBIT_DEG = 15.0;
+        final double PROBE_RADIUS_METERS = 0.9;
+        final double REFERENCE_OFFSET_METERS = 0.6;
+        final double PARALLEL_TOLERANCE_RAD = Math.toRadians(10.0);
+
+        final PhotonObjectSource.CarrotSample[] sample1 = new PhotonObjectSource.CarrotSample[1];
+        final Pose2d[] finalRefPose = new Pose2d[1];
+        final Pose2d[] finalCarrotPose = new Pose2d[1];
+
+        Command autoSequence = Commands.defer(() -> {
+            var opt1 = robot.photonCam.getCarrotSample();
+            if (opt1.isEmpty()) {
+                return Commands.none(); 
+            }
+            sample1[0] = opt1.get();
+
+            if (sample1[0].estimatedAngleRad <= PARALLEL_TOLERANCE_RAD) {
+                Pose2d refPose = PhotonObjectSource.buildOffsetPose(
+                        sample1[0].carrotFieldPos, sample1[0].lineOfSightAngle, REFERENCE_OFFSET_METERS);
+                Pose2d carrotPose = new Pose2d(sample1[0].carrotFieldPos, sample1[0].lineOfSightAngle);
+
+                return new InstantCommand(() -> robot.swerve.driveToPose8726(refPose, SwerveConstants.maxSpeed))
+                        .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")))
+                        .andThen(new InstantCommand(() -> {
+                            robot.intakeSubsystem.IntakeArmDown();
+                            robot.indexerSubsystem.indexerOn();
+                        }))
+                        .andThen(new InstantCommand(() -> robot.swerve.driveToPose8726(
+                                carrotPose, SwerveConstants.maxSpeed * SwerveConstants.slowTranslationCoefficient)))
+                        .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")));
+            }
+
+            Rotation2d probeAngle = sample1[0].lineOfSightAngle.plus(Rotation2d.fromDegrees(PROBE_ORBIT_DEG));
+            Pose2d probePose = PhotonObjectSource.buildOffsetPose(
+                    sample1[0].carrotFieldPos, probeAngle, PROBE_RADIUS_METERS);
+
+            return new InstantCommand(() -> robot.swerve.driveToPose8726(probePose, SwerveConstants.maxSpeed))
+                    .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")))
+                    .andThen(new WaitCommand(0.1))
+                    .andThen(new InstantCommand(() -> {
+                        var opt2 = robot.photonCam.getCarrotSample();
+                        if (opt2.isPresent()) {
+                            var s2 = opt2.get();
+                            double sign = (s2.apparentWidthMeters > sample1[0].apparentWidthMeters) ? 1.0 : -1.0;
+                            Rotation2d finalAngle = s2.lineOfSightAngle.plus(
+                                    new Rotation2d(sign * s2.estimatedAngleRad));
+
+                            finalCarrotPose[0] = new Pose2d(s2.carrotFieldPos, finalAngle);
+                            finalRefPose[0] = PhotonObjectSource.buildOffsetPose(
+                                    s2.carrotFieldPos, finalAngle, REFERENCE_OFFSET_METERS);
+                        } else {
+                            finalCarrotPose[0] = new Pose2d(sample1[0].carrotFieldPos, probeAngle);
+                            finalRefPose[0] = PhotonObjectSource.buildOffsetPose(
+                                    sample1[0].carrotFieldPos, probeAngle, REFERENCE_OFFSET_METERS);
+                        }
+                    }))
+                    .andThen(new InstantCommand(
+                            () -> robot.swerve.driveToPose8726(finalRefPose[0], SwerveConstants.maxSpeed)))
+                    .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")))
+                    .andThen(new InstantCommand(() -> {
+                        robot.intakeSubsystem.IntakeArmDown();
+                        robot.indexerSubsystem.indexerOn();
+                    }))
+                    .andThen(new InstantCommand(() -> robot.swerve.driveToPose8726(
+                            finalCarrotPose[0],
+                            SwerveConstants.maxSpeed * SwerveConstants.slowTranslationCoefficient)))
+                    .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")));
+        }, java.util.Set.of());
+
+        Command cancelOnB = new WaitUntilCommand(() -> StateBase.controller.getBButtonPressed());
+
+        return new ParallelRaceGroup(autoSequence, cancelOnB)
+                .andThen(new InstantCommand(() -> {
+                    robot.swerve.cancelCurrentCommand();
+                    robot.runNextCommand(new State.Intake(robot), false);
+                }))
+                .withName("Auto Align Carrot");
+    }
+
+    public static Command johnOutakeAutoCommand(RobotContainer robot, Pose2d oven) {
+        Command autoSequence = new InstantCommand(
+                () -> robot.swerve.driveToPose8726(oven, SwerveConstants.maxSpeed))
+                .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")))
+                .andThen(new InstantCommand(() -> robot.indexerSubsystem.shooter()))
+                .andThen(new WaitUntilCommand(() -> robot.indexerSubsystem.getCurrentCommandName().equals("None")));
+
+        Command cancelOnB = new WaitUntilCommand(() -> StateBase.controller.getBButtonPressed());
+
+        return new ParallelRaceGroup(autoSequence, cancelOnB)
+                .andThen(new InstantCommand(() -> {
+                    robot.swerve.cancelCurrentCommand();
+                    robot.indexerSubsystem.stopIndexer();
+                    robot.runNextCommand(new State.IdleOutake(robot), false);
+                }))
+                .withName("Auto Align Oven");
+    }
+
     public class StateVariables {
         // Put random variables here and make the codebase look crazy again
-        public static int carrotCount = 2;
-
-        public static int getCarrotCount() {
-            return carrotCount;
-        }
-
     }
 
     public static class Intake extends StateBase {
@@ -27,8 +124,6 @@ public class State {
         public Intake(RobotContainer newRobot) {
             robot = newRobot;
 
-            // The name of this state will be treated as the robot's state's name in
-            // dashboard outputs
             setName("Intake");
         }
 
@@ -36,33 +131,46 @@ public class State {
         public void onStateEnter() {
             // john johnson
             robot.swerve.setDefaultCommand(robot.swerveCommander.slowDriveFieldOriented);
-           // robot.intakeSubsystem.IntakeArmDown();
+            robot.intakeSubsystem.IntakeArmDown();
+            robot.indexerSubsystem.indexerOn();
         }
 
         @Override
         public void periodic() {
-            if (controller.getYButtonPressed()) {
-
+            if (controller.getRightBumperButtonPressed()) {
+                robot.runNextCommand(new State.IdleOutake(robot), false);
+                return;
             }
 
-            if (controller.getXButtonPressed()) {
-                robot.swerve.driveToPose8726(OdometryConstants.ovenScoringPos, SwerveConstants.maxSpeed);
+            if (controller.getLeftBumperButtonPressed()) {
+                robot.runNextCommand(johnIntakeAutoCommand(robot), false);
+                return;
             }
 
-            if (controller.getXButtonPressed()) {
+            if (controller.getRightTriggerPressed()) {
+                robot.intakeSubsystem.toggleRollers();
+            }
+
+            if (controller.getLeftTriggerPressed()) {
+                robot.intakeSubsystem.IntakeReverseRollers();
+            }
+
+            if (controller.getBButtonPressed()) {
+                robot.swerve.cancelCurrentCommand();
+                robot.swerve.setDefaultCommand(robot.swerveCommander.slowDriveFieldOriented);
             }
         }
 
         @Override
         public void onStateExit() {
-            // do funny stuff
-            //robot.intakeSubsystem.IntakeArmUp();
+            robot.swerve.cancelCurrentCommand();
+            robot.intakeSubsystem.IntakeArmUp();
+            robot.indexerSubsystem.stopIndexer();
         }
     }
 
     public static class IdleOutake extends StateBase {
         public RobotContainer robot;
-
         public IdleOutake(RobotContainer container) {
             robot = container;
 
@@ -72,28 +180,33 @@ public class State {
         @Override
         public void onStateEnter() {
             robot.swerve.setDefaultCommand(robot.swerveCommander.driveFieldOriented);
-
         }
 
         @Override
         public void periodic() {
-            if (controller.getYButtonPressed()) {
-
+            if (controller.getRightBumperButtonPressed()) {
+                robot.runNextCommand(new State.Intake(robot), false);
+                return;
             }
 
-            if (controller.getAButtonPressed()) {
+            if (controller.getLeftBumperButtonPressed()) {
+                robot.runNextCommand(johnOutakeAutoCommand(robot, OdometryConstants.ovenScoringPos), false);
+                return;
             }
 
-            if (controller.getBButtonPressed() && robot.swerve.getCurrentCommand() != null) {
-                robot.swerve.getCurrentCommand().cancel();
-                robot.swerve.setDefaultCommand(robot.swerveCommander.slowDriveFieldOriented); // Ermm this should cancel
-                                                                                              // (in
-                // theory)
+            if (controller.getRightTriggerPressed()) {
+                robot.indexerSubsystem.shooter();
+            }
+
+            if (controller.getBButtonPressed()) {
+                robot.swerve.cancelCurrentCommand();
+                robot.swerve.setDefaultCommand(robot.swerveCommander.driveFieldOriented);
             }
         }
 
         @Override
         public void onStateExit() {
+            robot.swerve.cancelCurrentCommand();
         }
     }
 }

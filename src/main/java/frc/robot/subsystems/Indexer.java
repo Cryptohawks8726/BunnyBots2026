@@ -13,34 +13,34 @@ import edu.wpi.first.math.controller.BangBangController;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.FunctionalCommand;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.WaitCommand;
+import frc.robot.util.Constants;
 import frc.robot.util.Constants.IndexerConstants;
 import frc.robot.util.stateStuff.StatefulSubsystem;
 
 public class Indexer extends StatefulSubsystem {
-    // Motors
+    // Motors (1=closest to intake, 3 = before shooter)
     private final SparkMax shooterMotor;
     private final SparkMax indexerMotorOne;
     private final SparkMax indexerMotorTwo;
     private final SparkMax indexerMotorThree;
 
-    // Lidars
+    // Lidars (lidarTwo = outake, lidarOne = intake)
     private final LaserCan lidarOne;
     private final LaserCan lidarTwo;
 
-    // bang bang
     private final BangBangController bangbang = new BangBangController();
 
-    // Encoders
     private final RelativeEncoder shooterEncoder;
     private final RelativeEncoder indexerOneEncoder;
     private final RelativeEncoder indexerTwoEncoder;
     private final RelativeEncoder indexerThreeEncoder;
 
-    // Variables
-    private int counter = 0;
-    private boolean wasPieceLidar;
-    private double rollerVoltage = IndexerConstants.rollerVoltage;
-    private double tempIncr;
+    public int counter = Constants.preloadCount;
+    private boolean wasLidarOne = false;
+    private boolean wasLidarTwo = false;
+    private final double rollerVoltage = IndexerConstants.rollerVoltage;
 
     public Indexer() {
         super("Indexer");
@@ -48,13 +48,18 @@ public class Indexer extends StatefulSubsystem {
         indexerMotorOne = new SparkMax(IndexerConstants.indexerMotorOneID, MotorType.kBrushless);
         indexerMotorTwo = new SparkMax(IndexerConstants.indexerMotorTwoID, MotorType.kBrushless);
         indexerMotorThree = new SparkMax(IndexerConstants.indexerMotorThreeID, MotorType.kBrushless);
-        SparkMaxConfig motorConfig = new SparkMaxConfig();
-        bangbang.setSetpoint(0.0);
 
+        SparkMaxConfig motorConfig = new SparkMaxConfig();
         motorConfig.inverted(false);
-        motorConfig.smartCurrentLimit(0); // change this later
+        motorConfig.smartCurrentLimit(40);
         motorConfig.idleMode(IdleMode.kBrake);
-        shooterMotor.configure(motorConfig, ResetMode.kResetSafeParameters, PersistMode.kNoPersistParameters); // change
+
+        shooterMotor.configure(motorConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        indexerMotorOne.configure(motorConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        indexerMotorTwo.configure(motorConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        indexerMotorThree.configure(motorConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+
+        bangbang.setSetpoint(0.0);
 
         lidarOne = new LaserCan(IndexerConstants.lidarOneID);
         lidarTwo = new LaserCan(IndexerConstants.lidarTwoID);
@@ -68,128 +73,122 @@ public class Indexer extends StatefulSubsystem {
     }
 
     public void shooter() {
-        runNextCommand(new FunctionalCommand(() -> {
-            // as soon as command gets called
-            wasPieceLidar = true;
+        runNextCommand(new FunctionalCommand(
+            () -> {
+                wasLidarTwo = lidarTwoDetects();
+            },
+            () -> {
+                double voltageShooterOutput = bangbang.calculate(shooterEncoder.getVelocity(),
+                        IndexerConstants.rollerTargetRPM);
+                double voltageOneOutput = bangbang.calculate(indexerOneEncoder.getVelocity(),
+                        IndexerConstants.rollerTargetRPM);
+                double voltageTwoOutput = bangbang.calculate(indexerTwoEncoder.getVelocity(),
+                        IndexerConstants.rollerTargetRPM);
+                double voltageThreeOutput = bangbang.calculate(indexerThreeEncoder.getVelocity(),
+                        IndexerConstants.rollerTargetRPM);
 
-        }, () -> {
-            // runs periodically (every 0.2 seconds)
-            double voltageShooterOutput = bangbang.calculate(shooterEncoder.getVelocity(),
-                    IndexerConstants.rollerTargetRPM);
-            double voltageOneOutput = bangbang.calculate(indexerOneEncoder.getVelocity(),
-                    IndexerConstants.rollerTargetRPM);
-            double voltageTwoOutput = bangbang.calculate(indexerTwoEncoder.getVelocity(),
-                    IndexerConstants.rollerTargetRPM);
-            double voltageThreeOutput = bangbang.calculate(indexerThreeEncoder.getVelocity(),
-                    IndexerConstants.rollerTargetRPM);
-
-            shooterMotor.setVoltage(voltageShooterOutput * rollerVoltage);
-            indexerMotorOne.setVoltage(voltageOneOutput * rollerVoltage);
-            indexerMotorTwo.setVoltage(voltageTwoOutput * rollerVoltage);
-            indexerMotorThree.setVoltage(voltageThreeOutput * rollerVoltage);
-
-            // decrementing carrot counter for shooter
-            if (!lidarTwoDetects() && wasPieceLidar == true) {
-                counter -= 1;
-                wasPieceLidar = false;
-            } else if (lidarTwoDetects()) {
-                wasPieceLidar = true;
-            }
-
-        }, resetMotors -> {
-            // runs when the command is finished
-            shooterMotor.setVoltage(0);
-            indexerMotorOne.setVoltage(0);
-            indexerMotorTwo.setVoltage(0);
-            indexerMotorThree.setVoltage(0);
-        }, () -> counter == 0 // provides when the command stops
-        ), false);
-    }
-
-    public void indexerOn() {
-
-        runNextCommand(new FunctionalCommand(() -> {
-            tempIncr = 0;
-        }, () -> {
-
-            double voltageOneOutput = bangbang.calculate(indexerOneEncoder.getVelocity(),
-                    IndexerConstants.rollerTargetRPM);
-            double voltageTwoOutput = bangbang.calculate(indexerTwoEncoder.getVelocity(),
-                    IndexerConstants.rollerTargetRPM);
-            double voltageThreeOutput = bangbang.calculate(indexerThreeEncoder.getVelocity(),
-                    IndexerConstants.rollerTargetRPM);
-
-            // increments?
-            if (lidarOneDetects()) {
-                tempIncr += 1;
-            } else if (tempIncr > 0 && counter < 1 && lidarTwoDetects()) {
-                counter += 1;
-                tempIncr = 0;
-            } else if (lidarOneDetects() && counter == 1) {
-                counter += 1;
-            } else if (lidarOneDetects() && counter == 2) {
-                counter += 1;
-            }
-
-            // motor logic
-            if (counter < 1) {
+                shooterMotor.setVoltage(voltageShooterOutput * rollerVoltage);
                 indexerMotorOne.setVoltage(voltageOneOutput * rollerVoltage);
                 indexerMotorTwo.setVoltage(voltageTwoOutput * rollerVoltage);
                 indexerMotorThree.setVoltage(voltageThreeOutput * rollerVoltage);
-            } else if (counter == 1) {
-                indexerMotorOne.setVoltage(voltageOneOutput * rollerVoltage);
-                indexerMotorTwo.setVoltage(voltageTwoOutput * rollerVoltage);
-                indexerMotorThree.setVoltage(0);
-            } else if (counter == 2) {
-                indexerMotorOne.setVoltage(voltageOneOutput * rollerVoltage);
-                indexerMotorTwo.setVoltage(0);
-                indexerMotorThree.setVoltage(0);
-            } else if (counter == 3) {
-                indexerMotorOne.setVoltage(0);
-                indexerMotorTwo.setVoltage(0);
-                indexerMotorThree.setVoltage(0);
-            }
 
-        }, resetMotors -> {
-            indexerMotorOne.setVoltage(0);
-            indexerMotorTwo.setVoltage(0);
-            indexerMotorThree.setVoltage(0);
-        },
-            () -> counter == 3), false);
+                boolean currentLidarTwo = lidarTwoDetects();
+                if (!currentLidarTwo && wasLidarTwo) {
+                    counter = Math.max(0, counter - 1);
+                }
+                wasLidarTwo = currentLidarTwo;
+            },
+            interrupted -> {},
+            () -> counter <= 0
+        ).andThen(new InstantCommand(() -> {
+            shooterMotor.setVoltage(rollerVoltage);
+            indexerMotorThree.setVoltage(rollerVoltage);
+        }))
+        .andThen(new WaitCommand(1))
+        .finallyDo(this::stopAllMotors)
+        .withName("Indexer Outtake"), false);
     }
 
-    /*
-     * Returns true if lidar detects carrot
-     */
+    public void indexerOn() {
+        runNextCommand(new FunctionalCommand(
+            () -> {
+                wasLidarOne = lidarOneDetects();
+            },
+            () -> {
+                double voltageOneOutput = bangbang.calculate(indexerOneEncoder.getVelocity(),
+                        IndexerConstants.rollerTargetRPM);
+                double voltageTwoOutput = bangbang.calculate(indexerTwoEncoder.getVelocity(),
+                        IndexerConstants.rollerTargetRPM);
+                double voltageThreeOutput = bangbang.calculate(indexerThreeEncoder.getVelocity(),
+                        IndexerConstants.rollerTargetRPM);
+
+                boolean currentLidarOne = lidarOneDetects();
+                boolean currentLidarTwo = lidarTwoDetects();
+
+                if (counter == 0 && currentLidarTwo) {
+                    counter = 1;
+                } else if (counter == 1 && wasLidarOne && !currentLidarOne) {
+                    counter = 2;
+                } else if (counter == 2 && currentLidarOne) {
+                    counter = 3;
+                }
+                wasLidarOne = currentLidarOne;
+
+                // Motor logic
+                if (counter == 0) {
+                    indexerMotorOne.setVoltage(voltageOneOutput * rollerVoltage);
+                    indexerMotorTwo.setVoltage(voltageTwoOutput * rollerVoltage);
+                    indexerMotorThree.setVoltage(voltageThreeOutput * rollerVoltage);
+                } else if (counter == 1) {
+                    indexerMotorOne.setVoltage(voltageOneOutput * rollerVoltage);
+                    indexerMotorTwo.setVoltage(voltageTwoOutput * rollerVoltage);
+                    indexerMotorThree.setVoltage(0);
+                } else if (counter == 2) {
+                    indexerMotorOne.setVoltage(voltageOneOutput * rollerVoltage);
+                    indexerMotorTwo.setVoltage(0);
+                    indexerMotorThree.setVoltage(0);
+                } else {
+                    stopAllMotors();
+                }
+            },
+            interrupted -> stopAllMotors(),
+            () -> counter >= 3
+        ).withName("Indexer Indexing"), false);
+    }
+
+    public void stopIndexer() {
+        runNextCommand(new InstantCommand(this::stopAllMotors).withName("Indexer Stop"), false);
+    }
+
+    private void stopAllMotors() {
+        shooterMotor.setVoltage(0);
+        indexerMotorOne.setVoltage(0);
+        indexerMotorTwo.setVoltage(0);
+        indexerMotorThree.setVoltage(0);
+    }
+
     public boolean lidarOneDetects() {
-        LaserCan.Measurement lidarMeasurement = lidarOne.getMeasurement();
-        if (lidarMeasurement == null)
-            return false;
-        if (lidarMeasurement.distance_mm <= IndexerConstants.lidarDetection) {
-            return true;
-        }
-        return false;
+        LaserCan.Measurement m = lidarOne.getMeasurement();
+        return m != null
+                && m.status == LaserCan.LASERCAN_STATUS_VALID_MEASUREMENT
+                && m.distance_mm <= IndexerConstants.lidarDetection;
+    }
+
+    public boolean lidarTwoDetects() {
+        LaserCan.Measurement m = lidarTwo.getMeasurement();
+        return m != null
+                && m.status == LaserCan.LASERCAN_STATUS_VALID_MEASUREMENT
+                && m.distance_mm <= IndexerConstants.lidarDetection;
     }
 
     public double lidarOneDistance() {
-        return lidarOne.getMeasurement().distance_mm;
+        LaserCan.Measurement m = lidarOne.getMeasurement();
+        return (m != null && m.status == LaserCan.LASERCAN_STATUS_VALID_MEASUREMENT) ? m.distance_mm : -1;
     }
 
     public double lidarTwoDistance() {
-        return lidarTwo.getMeasurement().distance_mm;
-    }
-
-    /*
-     * Returns true if lidar detects carrot
-     */
-    public boolean lidarTwoDetects() {
-        LaserCan.Measurement lidarMeasurement = lidarTwo.getMeasurement();
-        if (lidarMeasurement == null)
-            return false;
-        if (lidarMeasurement.distance_mm <= IndexerConstants.lidarDetection) {
-            return true;
-        }
-        return false;
+        LaserCan.Measurement m = lidarTwo.getMeasurement();
+        return (m != null && m.status == LaserCan.LASERCAN_STATUS_VALID_MEASUREMENT) ? m.distance_mm : -1;
     }
 
     public int getLocalCounter() {
@@ -201,16 +200,20 @@ public class Indexer extends StatefulSubsystem {
     }
 
     @Override
+    public void periodic() {
+        super.periodic();
+    }
+
+    @Override
     public void initSendable(SendableBuilder builder) {
         super.initSendable(builder);
 
-        SmartDashboard.putData("Subsystems/" + getName() +
-                "/MutableValues/RollerBangBang", bangbang);
+        SmartDashboard.putData("Subsystems/" + getName() + "/MutableValues/RollerBangBang", bangbang);
 
         builder.addBooleanProperty("Lidar 1 Detects", this::lidarOneDetects, null);
         builder.addBooleanProperty("Lidar 2 Detects", this::lidarTwoDetects, null);
         builder.addDoubleProperty("Lidar 1 Distance", this::lidarOneDistance, null);
         builder.addDoubleProperty("Lidar 2 Distance", this::lidarTwoDistance, null);
-        builder.addIntegerProperty("Local Counter", this::getLocalCounter, (num) -> setLocalCounter(num));
+        builder.addIntegerProperty("Local Counter", this::getLocalCounter, this::setLocalCounter);
     }
 }

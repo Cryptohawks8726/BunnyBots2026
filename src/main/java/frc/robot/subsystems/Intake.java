@@ -59,7 +59,7 @@ public class Intake extends StatefulSubsystem {
         armController.setTolerance(IntakeConstants.armTolerance);
 
         EncoderConfig rollerEncoderConfig = new SparkMaxConfig().encoder
-                .positionConversionFactor(IntakeConstants.rollerVelocityConversionFactor);
+                .velocityConversionFactor(IntakeConstants.rollerVelocityConversionFactor);
         SparkMaxConfig rollerConfig = new SparkMaxConfig();
 
         rollerConfig.idleMode(IdleMode.kCoast)
@@ -79,19 +79,32 @@ public class Intake extends StatefulSubsystem {
 
     @Override
     public void periodic() {
-        // Arm Profiled PID control
         double armPosition = getArmPosition();
         double armSetpoint = armController.getSetpoint();
 
         // Roller
-        double armOutput = IntakeConstants.arm_kS + (IntakeConstants.arm_kG * Math.cos(armPosition)) + armController
+        armOutput = (IntakeConstants.arm_kG * Math.cos(armPosition)) + armController
                 .calculate(armPosition, armSetpoint);
 
-        armMotor.setVoltage(armOutput);
+        armOutput+=(IntakeConstants.arm_kS*Math.signum(armOutput));
 
-        double rollerOutput = rollerController.calculate(rollerMotor.getEncoder().getVelocity(),
-                IntakeConstants.desiredRollerRPM);
-        rollerMotor.setVoltage(rollerOutput * IntakeConstants.rollerVoltage);
+        armMotor.setVoltage(armOutput);
+        if(rollerController.getSetpoint()>0)
+        {
+            double rollerOutput = rollerController.calculate(rollerMotor.getEncoder().getVelocity(),
+                    rollerController.getSetpoint());
+            rollerMotor.setVoltage(rollerOutput * IntakeConstants.rollerVoltage);
+        }
+        else if(rollerController.getSetpoint()<0)
+        {
+            rollerMotor.setVoltage(-IntakeConstants.rollerVoltage);
+        }
+        else{
+            rollerMotor.setVoltage(0);
+        }
+
+
+        super.periodic();
     }
 
     public double getArmPosition() {
@@ -99,19 +112,32 @@ public class Intake extends StatefulSubsystem {
     }
 
     // SETTING FUNCTIONS
-    public void setIntakeState(double position, double rollerVolts) {
-        rollerMotor.setVoltage(rollerVolts);
+    public void setIntakeState(double position, double rollerSetpoint) {
+        rollerController.setSetpoint(rollerSetpoint);
 
         armController.reset();
         armController.setSetpoint(position);
     }
 
     public void stopArm() {
+        armController.setSetpoint(armController.getSetpoint());
         armMotor.setVoltage(0);
     }
 
     public void stopRollers() {
+        rollerController.setSetpoint(0);
         rollerMotor.setVoltage(0);
+    }
+
+    public void toggleRollers()
+    {
+        if((int)rollerController.getSetpoint() < 0.5)
+        {
+            rollerController.setSetpoint(IntakeConstants.desiredRollerRPM);
+        }
+        else{
+            rollerController.setSetpoint(0);
+        }
     }
 
     // BOOLEANS
@@ -120,8 +146,7 @@ public class Intake extends StatefulSubsystem {
     }
 
     public boolean rollersAtSetpoint() {
-        return Math.abs(rollerMotor.getEncoder().getVelocity()
-                - IntakeConstants.desiredRollerRPM) < IntakeConstants.acceptedRollerError;
+        return rollerController.atSetpoint();
     }
 
     // RUN NEXT COMMAND FUNCS
@@ -133,14 +158,14 @@ public class Intake extends StatefulSubsystem {
 
     public void IntakeArmDown() {
         runNextCommand(new InstantCommand(() -> {
-            setIntakeState(IntakeConstants.armRaisedPosition, IntakeConstants.desiredRollerRPM);
+            setIntakeState(IntakeConstants.armLoweredPosition, IntakeConstants.desiredRollerRPM);
         }).withName("Intake Down"), false);
     }
 
     public void IntakeReverseRollers() {
         runNextCommand(new InstantCommand(() -> {
-            setIntakeState(IntakeConstants.armPartialRaisedPosition, IntakeConstants.desiredRollerRPM);
-        }).withName("Intake Down"), false);
+            setIntakeState(IntakeConstants.armPartialRaisedPosition, -IntakeConstants.desiredRollerRPM);
+        }).withName("Intake Reverse"), false);
     }
 
     public double getArmOutput() {

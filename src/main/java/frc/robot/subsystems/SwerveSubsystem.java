@@ -58,7 +58,8 @@ public class SwerveSubsystem extends StatefulSubsystem {
   /**
    * Swerve drive object.
    */
-  private final SwerveDrive swerveDrive;
+  private SwerveDrive swerveDrive;
+
 
   /**
    * Used in driveToPose8726
@@ -100,12 +101,14 @@ public class SwerveSubsystem extends StatefulSubsystem {
         : new Pose2d(new Translation2d(Meter.of(16),
             Meter.of(4)),
             Rotation2d.fromDegrees(180));
+
     for (OdometrySource s : odometrySources) {
       try {
         startingPose = s.getCurrentPoseEstimate();
       } catch (VisionException v) {
       }
     }
+
     // Configure the Telemetry before creating the SwerveDrive to avoid unnecessary
     // objects being created.
     SwerveDriveTelemetry.verbosity = TelemetryVerbosity.HIGH;
@@ -138,7 +141,19 @@ public class SwerveSubsystem extends StatefulSubsystem {
     // Set alliance-relative rotation.
     swerveDrive.setGyro(
         new Rotation3d(0, 0, DriverStation.getAlliance().orElseGet(() -> Alliance.Blue) == Alliance.Blue ? 0 : 180));
+  }
 
+  /**
+   * Resets the odometry after seeing that sources are added using swerveDrive.resetOdometry()
+   */
+  public void resetPoseFromVision() {
+    for (OdometrySource s : odometrySources) {
+        try {
+            swerveDrive.resetOdometry(s.getCurrentPoseEstimate());
+            break;
+        } catch (VisionException v) {
+        }
+    }
   }
 
   @Override
@@ -156,6 +171,8 @@ public class SwerveSubsystem extends StatefulSubsystem {
       } catch (VisionException v) {
       }
     }
+
+    super.periodic();
   }
 
   @Override

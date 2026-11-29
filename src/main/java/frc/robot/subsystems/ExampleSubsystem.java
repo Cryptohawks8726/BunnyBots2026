@@ -22,6 +22,7 @@ public class ExampleSubsystem extends StatefulSubsystem {
     public void periodic() {
         // Can run any typical periodic logic here...
         // This method will be called every 20ms
+        super.periodic();
     }
 
     public void startExampleCommand() {

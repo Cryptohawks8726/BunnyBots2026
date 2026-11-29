@@ -4,8 +4,6 @@
 
 package frc.robot.util;
 
-import java.io.IOException;
-import java.nio.file.Path;
 
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.apriltag.AprilTagFields;
@@ -37,6 +35,7 @@ public final class Constants {
         public static final boolean demoMode = false;
         // CHANGE BEFORE MATCHES!!!!!
         public static final Alliance currentAlliance = Alliance.Blue;
+        public static final int preloadCount = 2;
 
         public static final AprilTagFieldLayout aprilTagLayout = AprilTagMapLoader.getTagFieldLayout();
 
@@ -106,7 +105,7 @@ public final class Constants {
                 // PV Cam
                 public static final Transform3d pv1Offset = new Transform3d(
                                 0, // 0 in (forward offset)
-                                0, // 0 in (right offset)
+                                0, // 0 in (left offset)
                                 0, // 0in (up offset)
                                 new Rotation3d(
                                                 0, // roll (most likely never used)
@@ -114,6 +113,30 @@ public final class Constants {
                                                 0 // yaw (left or right)
                                 ));
 
+                
+                // Other object detection stuff
+                public static final int pipelineIndex = 0;
+
+                public static final double minConfidence = 0.5;
+                public static final int targetClassId = -1;
+                public static final double minBoxAreaPixels = 0.0;
+
+                public static final double futureTimestampToleranceSeconds = 0.05;
+                public static final double staleTimeoutSeconds = 0.5;
+
+                // Height of the center of the object above the floor, in meters.
+                public static final double targetHeightMeters = 0.0762;
+
+                // Camera calibration, from the camera's stream resolution and field of view.
+                // TODO: calibrate these. Until they are set, locating game pieces returns
+                // empty.
+                public static final double imageWidthPixels = 0.0;
+                public static final double imageHeightPixels = 0.0;
+                public static final double horizontalFovDegrees = 0.0;
+                public static final double verticalFovDegrees = 0.0;
+
+
+                // POSES: 
                 public static final Pose2d ovenScoringPos = currentAlliance == Alliance.Blue ? new Pose2d()
                                 : new Pose2d();
 
@@ -180,19 +203,18 @@ public final class Constants {
 
                 // sparkmax roller motor ids
                 public static final int shooterMotorID = 50;
-                public static final int indexerMotorOneID = 51;
+                public static final int indexerMotorThreeID = 51;
                 public static final int indexerMotorTwoID = 52;
-                public static final int indexerMotorThreeID = 53;
+                public static final int indexerMotorOneID = 53;
 
                 // lidar ids
-                public static final int lidarOneID = 5; // change all ids later
-                public static final int lidarTwoID = 6;
-                public static final int lidarThreeID = 7;
+                public static final int lidarOneID = 56; 
+                public static final int lidarTwoID = 57;
 
-                public static final double rollerTargetRPM = 5.0;
-                public static final double rollerVoltage = 4;
+                public static final double rollerTargetRPM = 1500.0;
+                public static final double rollerVoltage = 5;
 
-                public static final double lidarDetection = 0;
+                public static final double lidarDetection = 100;
         }
 
         // CHANGE THESE DURING TESING!
@@ -211,45 +233,17 @@ public final class Constants {
                 public static final double armPartialRaisedPosition = 0.0;
                 public static final double armLoweredPosition = 0.0;
 
-                public static final double armConversionFactor = 0.0;
+                public static final double armConversionFactor = 2*Math.PI/1; //replace 1 with gear ratio
                 public static final double armTolerance = 0.0;
                 public static final double arm_kG = 0.0;
                 public static final double arm_kS = 0.0;
 
                 // Roller
-                public static final double desiredRollerRPM = 0.0;
+                public static final double desiredRollerRPM = 2000.0;
                 public static final double acceptedRollerError = 0.0;
-                public static final double rollerVelocityConversionFactor = 0.0;
-                public static final double rollerVoltage = 1;
+                public static final double rollerVelocityConversionFactor = 1.0/1; // replace bottom 1 with gear ratio
+                public static final double rollerVoltage = 6;
 
-        }
-
-        public static final class ObjectDetectionConstants {
-                public static final String cameraName = "placeholder";
-                public static final int pipelineIndex = 0;
-
-                public static final double minConfidence = 0.5;
-                public static final int targetClassId = -1;
-                public static final double minBoxAreaPixels = 0.0;
-
-                public static final double futureTimestampToleranceSeconds = 0.05;
-                public static final double staleTimeoutSeconds = 0.5;
-
-                // Camera mounting, measured on the robot. TODO: measure these.
-                // Height is from the floor to the camera lens, in meters.
-                public static final double cameraHeightMeters = 0.0;
-                // Pitch is the camera tilt from horizontal, in degrees. Positive = tilted up.
-                public static final double cameraPitchDegrees = 0.0;
-                // Height of the center of the object above the floor, in meters.
-                public static final double targetHeightMeters = 0.0;
-
-                // Camera calibration, from the camera's stream resolution and field of view.
-                // TODO: calibrate these. Until they are set, locating game pieces returns
-                // empty.
-                public static final double imageWidthPixels = 0.0;
-                public static final double imageHeightPixels = 0.0;
-                public static final double horizontalFovDegrees = 0.0;
-                public static final double verticalFovDegrees = 0.0;
         }
 
 }

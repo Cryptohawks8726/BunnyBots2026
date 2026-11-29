@@ -43,7 +43,7 @@ public class LimelightOdometrySource extends OdometrySource {
      * Standard devs can be made using VecBuilder.fill() and there are 3 in the form
      * [x, y, rotation]
      */
-    public LimelightOdometrySource(Matrix<N3, N1> stdDevs, String limelightName, SwerveSubsystem swerve,
+    public LimelightOdometrySource(String limelightName,Matrix<N3, N1> stdDevs, SwerveSubsystem swerve,
             double forwardOffset, double rightOffset, double upOffset, double rollOffset, double pitchOffset,
             double yawOffset) {
         name = limelightName;
@@ -73,7 +73,7 @@ public class LimelightOdometrySource extends OdometrySource {
             int[] allowedTagIDs,
             double forwardOffset, double rightOffset, double upOffset, double rollOffset, double pitchOffset,
             double yawOffset) {
-        this(stdDevs, limelightName, swerve, forwardOffset, rightOffset, upOffset, rollOffset, pitchOffset, yawOffset);
+        this(limelightName, stdDevs, swerve, forwardOffset, rightOffset, upOffset, rollOffset, pitchOffset, yawOffset);
         LimelightHelpers.SetFiducialIDFiltersOverride(name, allowedTagIDs);
     }
 
