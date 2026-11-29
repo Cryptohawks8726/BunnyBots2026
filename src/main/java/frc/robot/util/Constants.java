@@ -13,6 +13,7 @@ import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.math.Matrix;
@@ -104,12 +105,12 @@ public final class Constants {
                 public static final double ll1yawOffset = 0; // Angled left or right
                 // PV Cam
                 public static final Transform3d pv1Offset = new Transform3d(
-                                0, // 0 in (forward offset)
-                                0, // 0 in (left offset)
-                                0, // 0in (up offset)
+                                Units.inchesToMeters(-7.962), // 7.962 in (forward offset but its back so negative) 
+                                Units.inchesToMeters(-8.487), // 8.487 in (left offset but its right so negative)
+                                Units.inchesToMeters(34.098), // 34.098 in (up offset)
                                 new Rotation3d(
                                                 0, // roll (most likely never used)
-                                                0, // pitch (up or down)
+                                                Units.degreesToRadians(58.757), // pitch (down offset) (down positive for some reason)
                                                 0 // yaw (left or right)
                                 ));
 
@@ -229,9 +230,9 @@ public final class Constants {
                 public static final double arm_kD = 0.0;
 
                 // Arm
-                public static final double armRaisedPosition = 0.0;
+                public static final double armRaisedPosition = 2.414418674;
                 public static final double armPartialRaisedPosition = 0.0;
-                public static final double armLoweredPosition = 0.0;
+                public static final double armLoweredPosition = -0.698132;
 
                 public static final double armConversionFactor = 2*Math.PI/1; //replace 1 with gear ratio
                 public static final double armTolerance = 0.0;
