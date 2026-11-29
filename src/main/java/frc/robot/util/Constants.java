@@ -97,12 +97,13 @@ public final class Constants {
                 // TODO: UPDATE DURING BOT FABRICATION
                 // Camera position relative to robot center
                 // LL Cam
-                public static final double ll1forwardOffset = 0; // 0 in
-                public static final double ll1sideOffset = 0; // 0 in
-                public static final double ll1upOffset = 0; // 0 in
-                public static final double ll1rollOffset = 0; // we will most likely never use roll
-                public static final double ll1pitchOffset = 20; // Angled up or down
-                public static final double ll1yawOffset = 0; // Angled left or right
+                // LL Cam (import edu.wpi.first.math.util.Units;)
+                public static final double ll1forwardOffset = Units.inchesToMeters(-9.449); // Back 9.449 in
+                public static final double ll1sideOffset = Units.inchesToMeters(8.690);     // Right 8.690 in
+                public static final double ll1upOffset = Units.inchesToMeters(28.310);      // Up 28.310 in
+                public static final double ll1rollOffset = 0;                               // Level (degrees)
+                public static final double ll1pitchOffset = 0;                              // Level (degrees)
+                public static final double ll1yawOffset = 90;                               // Facing left (degrees)
                 // PV Cam
                 public static final Transform3d pv1Offset = new Transform3d(
                                 Units.inchesToMeters(-7.962), // 7.962 in (forward offset but its back so negative) 

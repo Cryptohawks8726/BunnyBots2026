@@ -596,15 +596,15 @@ public class SwerveSubsystem extends StatefulSubsystem {
         () -> {
           Pose2d currentPose = swerveDrive.getPose();
 
-          double xPIDSpeed = -swerveXPositionPID.calculate(currentPose.getX());
-          double yPIDSpeed = -swerveYPositionPID.calculate(currentPose.getY());
+          double xPIDSpeed = swerveXPositionPID.calculate(currentPose.getX());
+          double yPIDSpeed = swerveYPositionPID.calculate(currentPose.getY());
           double thetaPIDSpeed = swerveThetaPositionPID.getP() * calculateAbsoluteRotationError();
 
           SmartDashboard.putNumber("X Autodrive Speed", xPIDSpeed);
           SmartDashboard.putNumber("Y Autodrive Speed", yPIDSpeed);
           SmartDashboard.putNumber("Theta Autodrive Speed", thetaPIDSpeed);
 
-          swerveDrive.drive(new ChassisSpeeds(
+          swerveDrive.driveFieldOriented(new ChassisSpeeds(
               Math.abs(xPIDSpeed) > maxTranslationalSpeed ? Math.copySign(maxTranslationalSpeed, xPIDSpeed) : xPIDSpeed,
               Math.abs(yPIDSpeed) > maxTranslationalSpeed ? Math.copySign(maxTranslationalSpeed, yPIDSpeed) : yPIDSpeed,
               thetaPIDSpeed));

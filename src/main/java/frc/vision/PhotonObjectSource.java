@@ -102,7 +102,7 @@ public class PhotonObjectSource {
         double distanceMeters = PhotonUtils.calculateDistanceToTargetMeters(
                 robotToCamera.getZ(),
                 OdometryConstants.targetHeightMeters,
-                robotToCamera.getRotation().getY(),
+                -robotToCamera.getRotation().getY(),
                 Units.degreesToRadians(target.getPitch()));
 
         if (distanceMeters <= 0.1 || distanceMeters > 6.0) {
