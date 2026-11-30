@@ -114,6 +114,26 @@ public class State {
                 .withName("Auto Align Oven");
     }
 
+    // This is for autos that go straight to the oven without any intermediate points
+    public static Command scoreOvenAutoCommandNoIntermediate(RobotContainer robot, Pose2d ovenScoringPos) {
+        Command autoSequence = new InstantCommand(
+                () -> robot.swerve.driveToPose8726(ovenScoringPos, SwerveConstants.maxSpeed))
+                .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")))
+                .andThen(new WaitUntilCommand(() -> robot.swerve.getPose().getRotation() == ovenScoringPos.getRotation()))
+                .andThen(new InstantCommand(() -> robot.indexerSubsystem.shooter()))
+                .andThen(new WaitUntilCommand(() -> robot.indexerSubsystem.getCurrentCommandName().equals("None")));
+
+        Command cancelOnB = new WaitUntilCommand(() -> StateBase.controller.getBButtonPressed());
+
+        return new ParallelRaceGroup(autoSequence, cancelOnB)
+                .andThen(new InstantCommand(() -> {
+                    robot.swerve.cancelCurrentCommand();
+                    robot.indexerSubsystem.stopIndexer();
+                    robot.runNextCommand(new State.IdleOutake(robot), false);
+                }))
+                .withName("Auto Align Oven");
+    }
+
     public class StateVariables {
         // Put random variables here and make the codebase look crazy again
     }

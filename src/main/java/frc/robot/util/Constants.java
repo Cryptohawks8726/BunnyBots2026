@@ -64,9 +64,69 @@ public final class Constants {
         }
 
         public static final class AutoConstants {
-                public static final Pose2d crossKitchenLine = new Pose2d(3.1877, 7.0612, new Rotation2d(0));
-                
 
+                /* all of the points under this comment are specific starting points for autos
+                 - OutboundCorner (Blue) = (3.1369, 7.112) -> AB: OCB
+                 - OutboundCorner (Red) = (13.335438, 7.143750) -> AB: OCR
+                 - NextToOvenForward (Blue) = (1.912487, 2.680494) -> AB: NTOFB
+                 - NextToOvenForward (Red) = (14.585252, 2.655094) -> AB: NTOFR
+                 - NextToOvenBackward (Blue) = (0, 2.677319) -> AB: NTOBB
+                 - NextToOvenBackward (Red) = (16.502952, 2.677319) -> AB: NTOBR
+                */
+
+                public static final Pose2d ovenScoringPos = currentAlliance == Alliance.Blue ? new Pose2d(BLUE_X, BLUE_Y, new Rotation2d(-90.0))
+                                : new Pose2d(RED_X, RED_Y, new Rotation2d(-90.0));  // BLUE_X, BLUE_Y, RED_X, and RED_Y are placeholders
+
+                // every crossKitchenLine auto moves the robot forward pass the kitchen line          
+                public static final Pose2d crossKitchenLineOCB = new Pose2d(4.1369, 7.112, new Rotation2d(0));  // OCB and OCR autos move forward one meter
+                public static final Pose2d crossKitchenLineOCR = new Pose2d(12.335438, 7.143750, new Rotation2d(0));
+                public static final Pose2d crossKitchenLineNTOFB = new Pose2d(2.912487, 2.680494, new Rotation2d(0)); // NTOFB and NTOFR autos move forward one meter
+                public static final Pose2d crossKitchenLineNTOFR = new Pose2d(13.585252, 2.655094, new Rotation2d(0));
+                public static final Pose2d crossKitchenLineNTOBB = new Pose2d(3.0, 2.677319, new Rotation2d(0));  // NTOBB and NTOBR autos move forward three meters
+                public static final Pose2d crossKitchenLineNTOBR = new Pose2d(13.502952, 2.677319, new Rotation2d(0));
+
+                // intermediate points for getting to the oven
+
+
+                /* The next points are the coordinates of the different carrots on the field at the start
+                        - Blue Carrot 1 = NEED TO FIND
+                        - Blue Carrot 2 = NEED TO FIND
+                        - Blue Carrot 3 = NEED TO FIND
+                        - Blue Carrot 4 = NEED TO FIND
+                        - Blue Carrot 5 = NEED TO FIND
+
+                        - Red Carrot 1 = NEED TO FIND
+                        - Red Carrot 2 = NEED TO FIND
+                        - Red Carrot 3 = NEED TO FIND
+                        - Red Carrot 4 = NEED TO FIND
+                        - Red Carrot 5 = NEED TO FIND
+
+                        * Carrot number 1 starts from the bottom and goes up
+                        * Carrot 1 and 5 are the ones that stand up on both sides
+                 */
+
+                /*
+                public static final Pose2d blueCarrot1Pos = currentAlliance == Alliance.Blue ? new Pose2d()
+                                : new Pose2d();
+                public static final Pose2d blueCarrot2Pos = currentAlliance == Alliance.Blue ? new Pose2d()
+                                : new Pose2d();
+                public static final Pose2d blueCarrot3Pos = currentAlliance == Alliance.Blue ? new Pose2d()
+                                : new Pose2d();
+                public static final Pose2d blueCarrot4Pos = currentAlliance == Alliance.Blue ? new Pose2d()
+                                : new Pose2d();
+                public static final Pose2d blueCarrot5Pos = currentAlliance == Alliance.Blue ? new Pose2d()
+                                : new Pose2d();
+                public static final Pose2d redCarrot1Pos = currentAlliance == Alliance.Blue ? new Pose2d()
+                                : new Pose2d();
+                public static final Pose2d redCarrot2Pos = currentAlliance == Alliance.Blue ? new Pose2d()
+                                : new Pose2d();
+                public static final Pose2d redCarrot3Pos = currentAlliance == Alliance.Blue ? new Pose2d()
+                                : new Pose2d();
+                public static final Pose2d redCarrot4Pos = currentAlliance == Alliance.Blue ? new Pose2d()
+                                : new Pose2d();
+                public static final Pose2d redCarrot5Pos = currentAlliance == Alliance.Blue ? new Pose2d()
+                                : new Pose2d();  
+                */
         }
 
         public static final class OdometryConstants {
