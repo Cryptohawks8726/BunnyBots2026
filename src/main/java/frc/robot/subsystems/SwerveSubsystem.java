@@ -4,6 +4,7 @@
 
 package frc.robot.subsystems;
 
+import static edu.wpi.first.units.Units.Degree;
 import static edu.wpi.first.units.Units.Meter;
 
 import com.pathplanner.lib.auto.AutoBuilder;
@@ -15,6 +16,7 @@ import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import com.pathplanner.lib.path.PathConstraints;
 import com.pathplanner.lib.path.PathPlannerPath;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -140,7 +142,7 @@ public class SwerveSubsystem extends StatefulSubsystem {
 
     // Set alliance-relative rotation.
     swerveDrive.setGyro(
-        new Rotation3d(0, 0, DriverStation.getAlliance().orElseGet(() -> Alliance.Blue) == Alliance.Blue ? 0 : 180));
+        new Rotation3d(0, 0, DriverStation.getAlliance().orElseGet(() -> Alliance.Blue) == Alliance.Blue ? Units.degreesToRadians(0) : Units.degreesToRadians(180)));
   }
 
   /**
@@ -350,7 +352,9 @@ public class SwerveSubsystem extends StatefulSubsystem {
    * @param velocity Velocity according to the field.
    */
   public void driveFieldOriented(ChassisSpeeds velocity) {
+    if (activeCommand == null) {
     swerveDrive.driveFieldOriented(velocity);
+    }
   }
 
   /**
@@ -359,10 +363,12 @@ public class SwerveSubsystem extends StatefulSubsystem {
    * @param velocity Velocity according to the field.
    */
   public Command driveFieldOriented(Supplier<ChassisSpeeds> velocity) {
-    return run(() -> {
+  return run(() -> {
+    if (activeCommand == null) {
       swerveDrive.driveFieldOriented(velocity.get());
-    });
-  }
+    }
+  });
+}
 
   /**
    * Drive according to the chassis robot oriented velocity.
@@ -609,13 +615,16 @@ public class SwerveSubsystem extends StatefulSubsystem {
               Math.abs(yPIDSpeed) > maxTranslationalSpeed ? Math.copySign(maxTranslationalSpeed, yPIDSpeed) : yPIDSpeed,
               thetaPIDSpeed));
         }, (booleanConsumer) -> {
-          // idk john end condition
+          swerveDrive.drive(new ChassisSpeeds(0, 0, 0));
         },
         () -> {
           double xError = Math.abs(desiredPose.getX() - swerveDrive.getPose().getX());
           double yError = Math.abs(desiredPose.getY() - swerveDrive.getPose().getY());
+          double thetaError = Math.abs(calculateAbsoluteRotationError());
 
-          return xError < SwerveConstants.translationalErrorRange && yError < SwerveConstants.translationalErrorRange;
+          return xError < SwerveConstants.translationalErrorRange
+            && yError < SwerveConstants.translationalErrorRange
+            && thetaError < SwerveConstants.rotationalErrorRange;
         }, this), false);
   }
 
@@ -641,9 +650,15 @@ public class SwerveSubsystem extends StatefulSubsystem {
     // The two rotational errors between the state and the setpoint
     double error1 = rotationSetpoint - rotationState;
     double error2 = error1 - 2 * Math.PI;
+    double error3 = error1 + 2 * Math.PI;
 
+    if(Math.abs(error3)<Math.abs(error2) && Math.abs(error3)<Math.abs(error1))
+    {
+      return error3;
+    }
     // The smaller of the two errors is desirable for PID control.
     return Math.abs(error1) > Math.abs(error2) ? error2 : error1;
+    
   }
 
   public Rotation2d getRawGyroPosition() {
