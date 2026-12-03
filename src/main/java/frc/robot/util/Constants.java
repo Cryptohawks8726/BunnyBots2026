@@ -76,10 +76,8 @@ public final class Constants {
                  */
 
                 public static final Pose2d ovenScoringPos = currentAlliance == Alliance.Blue
-                                ? new Pose2d(0, 0, new Rotation2d(-90.0)) // BLUE_X, BLUE_Y
-                                : new Pose2d(0, 0, new Rotation2d(-90.0)); // RED_X, and RED_Y
-                // replace 0's with actual coordinates
-
+                                ? new Pose2d(0.0, 0.0, new Rotation2d(-90.0))
+                                : new Pose2d(0.0, 0.0, new Rotation2d(-90.0)); // the 0.0's are placeholders
                 // every crossKitchenLine auto moves the robot forward pass the kitchen line
                 public static final Pose2d crossKitchenLineOCB = new Pose2d(4.1369, 7.112, new Rotation2d(0)); // OCB
                                                                                                                // and
