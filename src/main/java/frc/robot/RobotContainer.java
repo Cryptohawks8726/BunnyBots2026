@@ -79,6 +79,8 @@ public class RobotContainer extends StatefulSubsystem {
     autoChooser.addOption("crossKitchenLineNTOFR", State.crossKitchenLineNTOFR(this, AutoConstants.crossKitchenLineNTOFR));
     autoChooser.addOption("crossKitchenLineNTOBB", State.crossKitchenLineNTOBB(this, AutoConstants.crossKitchenLineNTOBB));
     autoChooser.addOption("crossKitchenLineNTOBR", State.crossKitchenLineNTOBR(this, AutoConstants.crossKitchenLineNTOBR));
+    autoChooser.addOption("crossAndScoreOvenNTOBlue", State.crossAndScoreOvenNTOBlue(this, AutoConstants.crossKitchenLineNTOBB));
+    autoChooser.addOption("crossAndScoreOvenNTORed", State.crossAndScoreOvenNTORed(this, AutoConstants.crossKitchenLineNTOBR));
 
     NamedCommands.registerCommand(
         "Intake",
