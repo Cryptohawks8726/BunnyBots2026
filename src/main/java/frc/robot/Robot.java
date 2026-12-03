@@ -4,7 +4,6 @@
 
 package frc.robot;
 
-
 import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -26,19 +25,18 @@ public class Robot extends TimedRobot {
     cmdAutoChooser = new SendableChooser<>();
     booleanAutoChooser = new SendableChooser<>();
 
-
     // TODO: Fix this
     // cmdAutoChooser.addOption("crossKitchenLine", new InstantCommand(() -> {
     // }))
-    //   .andThen(new WaitUntilCommand(() -> State.getCurrentCommandName().equals("Manual Intake")))
-    //   .andThen(m_robotContainer.swerve.driveToPose8726(AutoConstants.crossKitchenLine));
+    // .andThen(new WaitUntilCommand(() ->
+    // State.getCurrentCommandName().equals("Manual Intake")))
+    // .andThen(m_robotContainer.swerve.driveToPose8726(AutoConstants.crossKitchenLine));
   }
 
   @Override
   public void robotInit() {
     m_robotContainer = new RobotContainer();
 
-    
   }
 
   @Override
@@ -47,19 +45,20 @@ public class Robot extends TimedRobot {
   }
 
   @Override
-  public void disabledInit() {}
+  public void disabledInit() {
+  }
 
   @Override
-  public void disabledPeriodic() {}
+  public void disabledPeriodic() {
+  }
 
   @Override
-  public void disabledExit() {}
+  public void disabledExit() {
+  }
 
   @Override
   public void autonomousInit() {
 
-    
-    
     m_autonomousCommand = m_robotContainer.getAutonomousCommand();
 
     if (m_autonomousCommand != null) {
@@ -68,7 +67,8 @@ public class Robot extends TimedRobot {
   }
 
   @Override
-  public void autonomousPeriodic() {}
+  public void autonomousPeriodic() {
+  }
 
   @Override
   public void teleopInit() {
@@ -78,10 +78,12 @@ public class Robot extends TimedRobot {
   }
 
   @Override
-  public void teleopPeriodic() {}
+  public void teleopPeriodic() {
+  }
 
   @Override
-  public void teleopExit() {}
+  public void teleopExit() {
+  }
 
   @Override
   public void testInit() {
@@ -89,14 +91,18 @@ public class Robot extends TimedRobot {
   }
 
   @Override
-  public void testPeriodic() {}
+  public void testPeriodic() {
+  }
 
   @Override
-  public void testExit() {}
+  public void testExit() {
+  }
 
   @Override
-  public void simulationInit() {}
+  public void simulationInit() {
+  }
 
   @Override
-  public void simulationPeriodic() {}
+  public void simulationPeriodic() {
+  }
 }

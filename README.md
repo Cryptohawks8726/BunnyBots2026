@@ -1,5 +1,6 @@
-# SwerveBase
-Base code for FRC Team 8726 Robots. Code for specific bots will be forked from this repository.
+# BunnyBots 2026
+This is the repository for the 2026 season of Bunnybots. 
+<img width="320" height="176" alt="image" src="https://media1.tenor.com/m/WZzjNEVY0BgAAAAC/awaz-na-aaye-teri-awaz.gif"/>
 
 ## Using StatefulSubsystem and the new state system
 

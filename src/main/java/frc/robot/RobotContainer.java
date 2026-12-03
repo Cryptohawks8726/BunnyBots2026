@@ -53,14 +53,14 @@ public class RobotContainer extends StatefulSubsystem {
   public final Indexer indexerSubsystem = new Indexer();
   public final Intake intakeSubsystem = new Intake();
 
-  public final OdometrySource limelight = new LimelightOdometrySource("The Limelight",OdometryConstants.REGULAR,
+  public final OdometrySource limelight = new LimelightOdometrySource("The Limelight", OdometryConstants.REGULAR,
       swerve,
       OdometryConstants.ll1forwardOffset, OdometryConstants.ll1sideOffset, OdometryConstants.ll1upOffset,
       OdometryConstants.ll1rollOffset, OdometryConstants.ll1pitchOffset,
       OdometryConstants.ll1yawOffset);
 
-  public final PhotonObjectSource photonCam = new PhotonObjectSource("Obj Detector",
-      swerve, OdometryConstants.pv1Offset);
+  public final PhotonObjectSource photonCam = new PhotonObjectSource("Obj Detector", swerve,
+      OdometryConstants.pv1Offset);
 
   public RobotContainer() {
     super("Robot");
@@ -81,7 +81,6 @@ public class RobotContainer extends StatefulSubsystem {
 
     SmartDashboard.putData("Auto Chooser", autoChooser);
     SmartDashboard.putData("FieldPointDisplay", new FieldPointDisplay());
-    
 
     runNextCommand(new State.IdleOutake(this), true);
     putOnDashboard();
@@ -107,11 +106,15 @@ public class RobotContainer extends StatefulSubsystem {
     builder.addDoubleProperty("gameTime", () -> Timer.getMatchTime(), null);
 
     // Carrot Count
-    builder.addIntegerProperty("carrotCount", () -> indexerSubsystem.getLocalCounter(), (john)->indexerSubsystem.setLocalCounter(john));
+    builder.addDoubleProperty("carrotCount", () -> indexerSubsystem.getLocalCounter(),
+        (newCarrotAmt) -> indexerSubsystem.setLocalCounter(newCarrotAmt));
 
     // X, Y, Rotation (meters, meters, radians)
-    builder.addDoubleArrayProperty("robotPosition", () -> new double[] { swerve.getPose().getMeasureX().baseUnitMagnitude(),
-        swerve.getPose().getMeasureY().baseUnitMagnitude(), swerve.getPose().getRotation().getRadians() }, null);
+    builder
+        .addDoubleArrayProperty("robotPosition",
+            () -> new double[] { swerve.getPose().getMeasureX().baseUnitMagnitude(),
+                swerve.getPose().getMeasureY().baseUnitMagnitude(), swerve.getPose().getRotation().getRadians() },
+            null);
     builder.addBooleanProperty("zeroGyroTrigger", () -> false, (v) -> {
       // Reset the gyro if this value is set to true.
       if (v) {
@@ -128,7 +131,8 @@ public class RobotContainer extends StatefulSubsystem {
     }
 
     double time = DriverStation.getMatchTime();
-    // Final 20s of Teleop are Endgame (time >= 0 prevents false triggers when testing without FMS)
+    // Final 20s of Teleop are Endgame (time >= 0 prevents false triggers when
+    // testing without FMS)
     if (DriverStation.isTeleop() && time >= 0 && time <= 20) {
       return GameState.ENDGAME;
     }

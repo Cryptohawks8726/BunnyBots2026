@@ -11,6 +11,7 @@
       "/SmartDashboard/JSON": "Alerts",
       "/SmartDashboard/Motors": "Alerts",
       "/SmartDashboard/PathPlanner": "Alerts",
+      "/SmartDashboard/PhotonAlerts": "Alerts",
       "/SmartDashboard/Pigeon 2 (v6) [1]": "Gyro",
       "/SmartDashboard/Subsystems/Intake Subsystem/MutableValues/IntakeArmPID": "PIDController",
       "/SmartDashboard/Swerve Drive": "Alerts",
