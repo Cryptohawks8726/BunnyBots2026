@@ -21,9 +21,10 @@ import frc.robot.subsystems.ExampleSubsystem;
 import frc.robot.subsystems.Indexer;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.SwerveSubsystem;
-import frc.robot.util.FieldPointDisplay;
 import frc.robot.util.Constants;
+import frc.robot.util.Constants.AutoConstants;
 import frc.robot.util.Constants.OdometryConstants;
+import frc.robot.util.FieldPointDisplay;
 import frc.robot.util.SwerveCommandManager;
 import frc.robot.util.stateStuff.StateBase;
 import frc.robot.util.stateStuff.StatefulSubsystem;
@@ -70,6 +71,14 @@ public class RobotContainer extends StatefulSubsystem {
     swerve.resetPoseFromVision();
 
     autoChooser = new SendableChooser<>();
+
+    autoChooser.addOption("scoreOvenAutoCommandNoIntermediate", State.scoreOvenAutoCommandNoIntermediate(this, AutoConstants.ovenScoringPos));
+    autoChooser.addOption("crossKitchenLineOCB", State.crossKitchenLineOCB(this, AutoConstants.crossKitchenLineOCB));
+    autoChooser.addOption("crossKitchenLineOCR", State.crossKitchenLineOCR(this, AutoConstants.crossKitchenLineOCR));
+    autoChooser.addOption("crossKitchenLineNTOFB", State.crossKitchenLineNTOFB(this, AutoConstants.crossKitchenLineNTOFB));
+    autoChooser.addOption("crossKitchenLineNTOFR", State.crossKitchenLineNTOFR(this, AutoConstants.crossKitchenLineNTOFR));
+    autoChooser.addOption("crossKitchenLineNTOBB", State.crossKitchenLineNTOBB(this, AutoConstants.crossKitchenLineNTOBB));
+    autoChooser.addOption("crossKitchenLineNTOBR", State.crossKitchenLineNTOBR(this, AutoConstants.crossKitchenLineNTOBR));
 
     NamedCommands.registerCommand(
         "Intake",

@@ -74,8 +74,8 @@ public final class Constants {
                  - NextToOvenBackward (Red) = (16.502952, 2.677319) -> AB: NTOBR
                 */
 
-                public static final Pose2d ovenScoringPos = currentAlliance == Alliance.Blue ? new Pose2d(BLUE_X, BLUE_Y, new Rotation2d(-90.0))
-                                : new Pose2d(RED_X, RED_Y, new Rotation2d(-90.0));  // BLUE_X, BLUE_Y, RED_X, and RED_Y are placeholders
+                public static final Pose2d ovenScoringPos = currentAlliance == Alliance.Blue ? new Pose2d(0.0, 0.0, new Rotation2d(-90.0))
+                                : new Pose2d(0.0, 0.0, new Rotation2d(-90.0));  // the 0.0's are placeholders
 
                 // every crossKitchenLine auto moves the robot forward pass the kitchen line          
                 public static final Pose2d crossKitchenLineOCB = new Pose2d(4.1369, 7.112, new Rotation2d(0));  // OCB and OCR autos move forward one meter
