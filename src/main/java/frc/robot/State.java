@@ -8,7 +8,6 @@ import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.ParallelRaceGroup;
 import edu.wpi.first.wpilibj2.command.WaitCommand;
 import edu.wpi.first.wpilibj2.command.WaitUntilCommand;
-import frc.robot.util.Constants.AutoConstants;
 import frc.robot.util.Constants.OdometryConstants;
 import frc.robot.util.Constants.SwerveConstants;
 import frc.robot.util.stateStuff.StateBase;
@@ -116,7 +115,7 @@ public class State {
     }
 
     // This is for autos that go straight to the oven without any intermediate points
-
+    /*
     public static Command scoreOvenAutoCommandNoIntermediate(RobotContainer robot, Pose2d ovenScoringPos) {
         Command autoSequence = new InstantCommand(
                 () -> robot.swerve.driveToPose8726(ovenScoringPos, SwerveConstants.maxSpeed))
@@ -305,6 +304,23 @@ public class State {
                 }))
                 .withName("Cross Kitchen Line Finished");
     }
+    /*
+    public static Command crossAndKnockCarrotB(RobotContainer robot, Pose2d ___________) {
+        Command autoSequence = new InstantCommand(
+                () -> robot.swerve.driveToPose8726(crossKitchenLinePosNTOBR, SwerveConstants.maxSpeed))
+                .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")));
+
+        Command cancelOnB = new WaitUntilCommand(() -> StateBase.controller.getBButtonPressed());
+
+        return new ParallelRaceGroup(autoSequence, cancelOnB)
+                .andThen(new InstantCommand(() -> {
+                    robot.swerve.cancelCurrentCommand();
+                    robot.indexerSubsystem.stopIndexer();
+                    robot.runNextCommand(new State.IdleOutake(robot), false);
+                }))
+                .withName("Cross Kitchen Line Finished");
+    }
+    */
 
     public class StateVariables {
         // Put random variables here and make the codebase look crazy again
