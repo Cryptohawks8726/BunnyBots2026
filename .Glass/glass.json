@@ -5,6 +5,18 @@
     },
     "transitory": {
       "SmartDashboard": {
+        "Subsystems": {
+          "Intake Subsystem": {
+            "MutableValues": {
+              "IntakeArmPID": {
+                "open": true
+              },
+              "open": true
+            },
+            "open": true
+          },
+          "open": true
+        },
         "Swerve Drive": {
           "open": true
         },
@@ -31,7 +43,9 @@
       "/SmartDashboard/JSON": "Alerts",
       "/SmartDashboard/Motors": "Alerts",
       "/SmartDashboard/PathPlanner": "Alerts",
+      "/SmartDashboard/PhotonAlerts": "Alerts",
       "/SmartDashboard/Pigeon 2 (v6) [1]": "Gyro",
+      "/SmartDashboard/Subsystems/Intake Subsystem/MutableValues/IntakeArmPID": "PIDController",
       "/SmartDashboard/Swerve Drive": "Alerts",
       "/SmartDashboard/The Limelight/Field Visualization": "Field2d"
     }

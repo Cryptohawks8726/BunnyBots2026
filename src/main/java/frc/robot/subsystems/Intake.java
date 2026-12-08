@@ -1,10 +1,12 @@
 package frc.robot.subsystems;
 
+import com.revrobotics.AbsoluteEncoder;
 import com.revrobotics.PersistMode;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.config.AbsoluteEncoderConfig;
 import com.revrobotics.spark.config.EncoderConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
@@ -25,7 +27,7 @@ public class Intake extends StatefulSubsystem {
     double armOutput;
 
     // Encoder
-    private final RelativeEncoder armEncoder;
+    private final AbsoluteEncoder armEncoder;
 
     // PID
     private final PIDController armController;
@@ -44,11 +46,12 @@ public class Intake extends StatefulSubsystem {
         rollerMotor = new SparkMax(IntakeConstants.rollerMotorID, MotorType.kBrushless);
 
         // Arm encoder
-        armEncoder = armMotor.getEncoder();
+        armEncoder = armMotor.getAbsoluteEncoder();
 
         // Configures
-        EncoderConfig armEncoderConfig = new SparkMaxConfig().encoder
+        AbsoluteEncoderConfig armEncoderConfig = new SparkMaxConfig().absoluteEncoder
                 .positionConversionFactor(IntakeConstants.armConversionFactor);
+        
 
         SparkMaxConfig armConfig = new SparkMaxConfig();
         armConfig.inverted(false);
@@ -69,7 +72,6 @@ public class Intake extends StatefulSubsystem {
 
         armController.setTolerance(IntakeConstants.armTolerance);
 
-        armEncoder.setPosition(IntakeConstants.armRaisedPosition);
 
         rollerController = new BangBangController(IntakeConstants.acceptedRollerError);
         rollerController.setSetpoint(0);
@@ -87,7 +89,8 @@ public class Intake extends StatefulSubsystem {
                 .calculate(armPosition, armSetpoint);
 
         armOutput+=(IntakeConstants.arm_kS*Math.signum(armOutput));
-
+        armOutput = Math.min(7,armOutput);
+        armOutput = Math.max(-7,armOutput);
         armMotor.setVoltage(armOutput);
         if(rollerController.getSetpoint()>0)
         {
@@ -102,8 +105,6 @@ public class Intake extends StatefulSubsystem {
         else{
             rollerMotor.setVoltage(0);
         }
-
-
         super.periodic();
     }
 

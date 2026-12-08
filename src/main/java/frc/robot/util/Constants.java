@@ -306,7 +306,7 @@ public final class Constants {
                 public static final int lidarTwoID = 57;
 
                 public static final double rollerTargetRPM = 1500.0;
-                public static final double rollerVoltage = 5;
+                public static final double rollerVoltage = 7;
 
                 public static final double lidarDetection = 100;
         }
@@ -318,7 +318,7 @@ public final class Constants {
                 public static final int rollerMotorID = 55;
 
                 // PID
-                public static final double arm_kP = 1.0;
+                public static final double arm_kP = 5.0;
                 public static final double arm_kI = 0.0;
                 public static final double arm_kD = 0.0;
 
@@ -328,8 +328,9 @@ public final class Constants {
                 public static final double armLoweredPosition = -0.698132;
 
                 public static final double armConversionFactor = 2 * Math.PI / 1; // replace 1 with gear ratio
+
                 public static final double armTolerance = 0.0;
-                public static final double arm_kG = 0.0;
+                public static final double arm_kG = 6;
                 public static final double arm_kS = 0.0;
 
                 // Roller
