@@ -75,11 +75,19 @@ public final class Constants {
                  * - NextToOvenBackward (Red) = (16.502952, 2.677319) -> AB: NTOBR
                  */
 
-                public static final Pose2d ovenScoringPos = currentAlliance == Alliance.Blue ? new Pose2d(0.0, 0.0, new Rotation2d(-90.0))
-                                : new Pose2d(0.0, 0.0, new Rotation2d(270.0));  // the 0.0's are placeholders
+                public static final Pose2d ovenScoringPos = currentAlliance == Alliance.Blue
+                                ? new Pose2d(0.0, 0.0, new Rotation2d(-90.0))
+                                : new Pose2d(0.0, 0.0, new Rotation2d(270.0)); // the 0.0's are placeholders
 
-                // every crossKitchenLine auto moves the robot forward pass the kitchen line          
-                public static final Pose2d crossKitchenLineOCB = new Pose2d(4.1369, 7.112, new Rotation2d(0));  // OCB and OCR autos move forward one meter
+                // every crossKitchenLine auto moves the robot forward pass the kitchen line
+                public static final Pose2d crossKitchenLineOCB = new Pose2d(4.1369, 7.112, new Rotation2d(0)); // OCB
+                                                                                                               // and
+                                                                                                               // OCR
+                                                                                                               // autos
+                                                                                                               // move
+                                                                                                               // forward
+                                                                                                               // one
+                                                                                                               // meter
                 public static final Pose2d crossKitchenLineOCR = new Pose2d(12.335438, 7.143750, new Rotation2d(0));
                 public static final Pose2d crossKitchenLineNTOFB = new Pose2d(2.912487, 2.680494, new Rotation2d(0)); // NTOFB
                                                                                                                       // and
@@ -325,7 +333,7 @@ public final class Constants {
                 // Arm
                 public static final double armRaisedPosition = 2.414418674;
                 public static final double armPartialRaisedPosition = 0.0;
-                public static final double armLoweredPosition = -0.698132;
+                public static final double armLoweredPosition = -0.55;
 
                 public static final double armConversionFactor = 2 * Math.PI / 1; // replace 1 with gear ratio
 

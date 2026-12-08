@@ -51,7 +51,9 @@ public class Intake extends StatefulSubsystem {
         // Configures
         AbsoluteEncoderConfig armEncoderConfig = new SparkMaxConfig().absoluteEncoder
                 .positionConversionFactor(IntakeConstants.armConversionFactor);
-        
+        armEncoderConfig.inverted(true);
+        armEncoderConfig.positionConversionFactor(IntakeConstants.armConversionFactor);
+        armEncoderConfig.zeroOffset(0.553);
 
         SparkMaxConfig armConfig = new SparkMaxConfig();
         armConfig.inverted(false);
@@ -72,7 +74,6 @@ public class Intake extends StatefulSubsystem {
 
         armController.setTolerance(IntakeConstants.armTolerance);
 
-
         rollerController = new BangBangController(IntakeConstants.acceptedRollerError);
         rollerController.setSetpoint(0);
 
@@ -88,27 +89,26 @@ public class Intake extends StatefulSubsystem {
         armOutput = (IntakeConstants.arm_kG * Math.cos(armPosition)) + armController
                 .calculate(armPosition, armSetpoint);
 
-        armOutput+=(IntakeConstants.arm_kS*Math.signum(armOutput));
-        armOutput = Math.min(7,armOutput);
-        armOutput = Math.max(-7,armOutput);
+        armOutput += (IntakeConstants.arm_kS * Math.signum(armOutput));
+        armOutput = Math.min(7, armOutput);
+        armOutput = Math.max(-7, armOutput);
         armMotor.setVoltage(armOutput);
-        if(rollerController.getSetpoint()>0)
-        {
+        if (rollerController.getSetpoint() > 0) {
             double rollerOutput = rollerController.calculate(rollerMotor.getEncoder().getVelocity(),
                     rollerController.getSetpoint());
             rollerMotor.setVoltage(rollerOutput * IntakeConstants.rollerVoltage);
-        }
-        else if(rollerController.getSetpoint()<0)
-        {
+        } else if (rollerController.getSetpoint() < 0) {
             rollerMotor.setVoltage(-IntakeConstants.rollerVoltage);
-        }
-        else{
+        } else {
             rollerMotor.setVoltage(0);
         }
         super.periodic();
     }
 
     public double getArmPosition() {
+        if (armEncoder.getPosition() >= Math.PI) {
+            return armEncoder.getPosition() - 2 * Math.PI;
+        }
         return armEncoder.getPosition();
     }
 
@@ -130,13 +130,10 @@ public class Intake extends StatefulSubsystem {
         rollerMotor.setVoltage(0);
     }
 
-    public void toggleRollers()
-    {
-        if((int)rollerController.getSetpoint() < 0.5)
-        {
+    public void toggleRollers() {
+        if ((int) rollerController.getSetpoint() < 0.5) {
             rollerController.setSetpoint(IntakeConstants.desiredRollerRPM);
-        }
-        else{
+        } else {
             rollerController.setSetpoint(0);
         }
     }
@@ -173,10 +170,6 @@ public class Intake extends StatefulSubsystem {
         return armOutput;
     }
 
-    public double getArmPos() {
-        return armEncoder.getPosition();
-    }
-
     @Override
     public void initSendable(SendableBuilder builder) {
         super.initSendable(builder);
@@ -187,7 +180,7 @@ public class Intake extends StatefulSubsystem {
                 "/MutableValues/IntakeRollersBBC", rollerController);
 
         builder.addDoubleProperty("Arm Output", this::getArmOutput, null);
-        builder.addDoubleProperty("Arm Position", this::getArmPos, null);
+        builder.addDoubleProperty("Arm Position", this::getArmPosition, null);
 
     }
 
