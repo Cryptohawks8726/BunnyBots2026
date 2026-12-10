@@ -56,7 +56,7 @@ public class RobotContainer extends StatefulSubsystem {
   public final Indexer indexerSubsystem = new Indexer();
   public final Intake intakeSubsystem = new Intake();
 
-  public final OdometrySource limelight = new LimelightOdometrySource("The Limelight", OdometryConstants.REGULAR,
+  public final OdometrySource limelight = new LimelightOdometrySource("limelight-april", OdometryConstants.REGULAR,
       swerve,
       OdometryConstants.ll1forwardOffset, OdometryConstants.ll1sideOffset, OdometryConstants.ll1upOffset,
       OdometryConstants.ll1rollOffset, OdometryConstants.ll1pitchOffset,
@@ -75,79 +75,81 @@ public class RobotContainer extends StatefulSubsystem {
     autoChooser = new SendableChooser<>();
 
     autoChooser.addOption("scoreOvenAutoCommandNoIntermediate", new InstantCommand(
-                () -> this.swerve.driveToPose8726(AutoConstants.ovenScoringPos, SwerveConstants.maxSpeed))
-                .andThen(new WaitUntilCommand(() -> this.swerve.getCurrentCommandName().equals("None")))
-                .andThen(new InstantCommand(() -> this.indexerSubsystem.shooter()))
-                .andThen(new WaitUntilCommand(() -> this.indexerSubsystem.getCurrentCommandName().equals("None")))
-                .finallyDo((interrupted) -> {
-                    this.swerve.cancelCurrentCommand();
-                    this.indexerSubsystem.stopIndexer();
-                    this.runNextCommand(new State.IdleOutake(this), false);
-                }));
+        () -> this.swerve.driveToPose8726(AutoConstants.ovenScoringPos, SwerveConstants.maxSpeed))
+        .andThen(new WaitUntilCommand(() -> this.swerve.getCurrentCommandName().equals("None")))
+        .andThen(new InstantCommand(() -> this.indexerSubsystem.shooter()))
+        .andThen(new WaitUntilCommand(() -> this.indexerSubsystem.getCurrentCommandName().equals("None")))
+        .finallyDo((interrupted) -> {
+          this.swerve.cancelCurrentCommand();
+          this.indexerSubsystem.stopIndexer();
+          this.runNextCommand(new State.IdleOutake(this), false);
+        }));
     autoChooser.addOption("crossKitchenLineOCB", new InstantCommand(
-                () -> this.swerve.driveToPose8726(AutoConstants.crossKitchenLineOCB, SwerveConstants.maxSpeed))
-                .andThen(new WaitUntilCommand(() -> this.swerve.getCurrentCommandName().equals("None")))
-                .andThen(new InstantCommand(() -> this.swerve.driveToPose8726(AutoConstants.ovenScoringPos, SwerveConstants.maxSpeed)))
-                .andThen(new WaitUntilCommand(() -> this.swerve.getCurrentCommandName().equals("None")))
-                .andThen(new InstantCommand(() -> this.indexerSubsystem.shooter()))
-                .andThen(new WaitUntilCommand(() -> this.indexerSubsystem.getCurrentCommandName().equals("None")))
-                .finallyDo((interrupted) -> {
-                    this.swerve.cancelCurrentCommand();
-                    this.indexerSubsystem.stopIndexer();
-                    this.runNextCommand(new State.IdleOutake(this), false);
-                }));
+        () -> this.swerve.driveToPose8726(AutoConstants.crossKitchenLineOCB, SwerveConstants.maxSpeed))
+        .andThen(new WaitUntilCommand(() -> this.swerve.getCurrentCommandName().equals("None")))
+        .andThen(new InstantCommand(
+            () -> this.swerve.driveToPose8726(AutoConstants.ovenScoringPos, SwerveConstants.maxSpeed)))
+        .andThen(new WaitUntilCommand(() -> this.swerve.getCurrentCommandName().equals("None")))
+        .andThen(new InstantCommand(() -> this.indexerSubsystem.shooter()))
+        .andThen(new WaitUntilCommand(() -> this.indexerSubsystem.getCurrentCommandName().equals("None")))
+        .finallyDo((interrupted) -> {
+          this.swerve.cancelCurrentCommand();
+          this.indexerSubsystem.stopIndexer();
+          this.runNextCommand(new State.IdleOutake(this), false);
+        }));
     autoChooser.addOption("crossKitchenLineOCR", new InstantCommand(
-                () -> this.swerve.driveToPose8726(AutoConstants.crossKitchenLineOCR, SwerveConstants.maxSpeed))
-                .andThen(new WaitUntilCommand(() -> this.swerve.getCurrentCommandName().equals("None")))
-                .andThen(new InstantCommand(() -> this.swerve.driveToPose8726(AutoConstants.ovenScoringPos, SwerveConstants.maxSpeed)))
-                .andThen(new WaitUntilCommand(() -> this.swerve.getCurrentCommandName().equals("None")))
-                .andThen(new InstantCommand(() -> this.indexerSubsystem.shooter()))
-                .andThen(new WaitUntilCommand(() -> this.indexerSubsystem.getCurrentCommandName().equals("None")))
-                .finallyDo((interrupted) -> {
-                    this.swerve.cancelCurrentCommand();
-                    this.indexerSubsystem.stopIndexer();
-                    this.runNextCommand(new State.IdleOutake(this), false);
-                }));
+        () -> this.swerve.driveToPose8726(AutoConstants.crossKitchenLineOCR, SwerveConstants.maxSpeed))
+        .andThen(new WaitUntilCommand(() -> this.swerve.getCurrentCommandName().equals("None")))
+        .andThen(new InstantCommand(
+            () -> this.swerve.driveToPose8726(AutoConstants.ovenScoringPos, SwerveConstants.maxSpeed)))
+        .andThen(new WaitUntilCommand(() -> this.swerve.getCurrentCommandName().equals("None")))
+        .andThen(new InstantCommand(() -> this.indexerSubsystem.shooter()))
+        .andThen(new WaitUntilCommand(() -> this.indexerSubsystem.getCurrentCommandName().equals("None")))
+        .finallyDo((interrupted) -> {
+          this.swerve.cancelCurrentCommand();
+          this.indexerSubsystem.stopIndexer();
+          this.runNextCommand(new State.IdleOutake(this), false);
+        }));
     autoChooser.addOption("crossKitchenLineNTOFB", new InstantCommand(
-                () -> this.swerve.driveToPose8726(AutoConstants.crossKitchenLineNTOFB, SwerveConstants.maxSpeed))
-                .andThen(new WaitUntilCommand(() -> this.swerve.getCurrentCommandName().equals("None")))
-                .finallyDo((interrupted) -> {
-                    this.swerve.cancelCurrentCommand();
-                    this.indexerSubsystem.stopIndexer();
-                    this.runNextCommand(new State.IdleOutake(this), false);
-                }));
+        () -> this.swerve.driveToPose8726(AutoConstants.crossKitchenLineNTOFB, SwerveConstants.maxSpeed))
+        .andThen(new WaitUntilCommand(() -> this.swerve.getCurrentCommandName().equals("None")))
+        .finallyDo((interrupted) -> {
+          this.swerve.cancelCurrentCommand();
+          this.indexerSubsystem.stopIndexer();
+          this.runNextCommand(new State.IdleOutake(this), false);
+        }));
     autoChooser.addOption("crossKitchenLineNTOFR", new InstantCommand(
-                () -> this.swerve.driveToPose8726(AutoConstants.crossKitchenLineNTOFR, SwerveConstants.maxSpeed))
-                .andThen(new WaitUntilCommand(() -> this.swerve.getCurrentCommandName().equals("None")))
-                .finallyDo((interrupted) -> {
-                    this.swerve.cancelCurrentCommand();
-                    this.indexerSubsystem.stopIndexer();
-                    this.runNextCommand(new State.IdleOutake(this), false);
-                }));
+        () -> this.swerve.driveToPose8726(AutoConstants.crossKitchenLineNTOFR, SwerveConstants.maxSpeed))
+        .andThen(new WaitUntilCommand(() -> this.swerve.getCurrentCommandName().equals("None")))
+        .finallyDo((interrupted) -> {
+          this.swerve.cancelCurrentCommand();
+          this.indexerSubsystem.stopIndexer();
+          this.runNextCommand(new State.IdleOutake(this), false);
+        }));
     autoChooser.addOption("crossKitchenLineNTOBB", new InstantCommand(
-                () -> this.swerve.driveToPose8726(AutoConstants.crossKitchenLineNTOBB, SwerveConstants.maxSpeed))
-                .andThen(new WaitUntilCommand(() -> this.swerve.getCurrentCommandName().equals("None")))
-                .finallyDo((interrupted) -> {
-                    this.swerve.cancelCurrentCommand();
-                    this.indexerSubsystem.stopIndexer();
-                    this.runNextCommand(new State.IdleOutake(this), false);
-                }));
+        () -> this.swerve.driveToPose8726(AutoConstants.crossKitchenLineNTOBB, SwerveConstants.maxSpeed))
+        .andThen(new WaitUntilCommand(() -> this.swerve.getCurrentCommandName().equals("None")))
+        .finallyDo((interrupted) -> {
+          this.swerve.cancelCurrentCommand();
+          this.indexerSubsystem.stopIndexer();
+          this.runNextCommand(new State.IdleOutake(this), false);
+        }));
     autoChooser.addOption("crossKitchenLineNTOBR", new InstantCommand(
-                () -> this.swerve.driveToPose8726(AutoConstants.crossKitchenLineNTOBR, SwerveConstants.maxSpeed))
-                .andThen(new WaitUntilCommand(() -> this.swerve.getCurrentCommandName().equals("None")))
-                .finallyDo((interrupted) -> {
-                    this.swerve.cancelCurrentCommand();
-                    this.indexerSubsystem.stopIndexer();
-                    this.runNextCommand(new State.IdleOutake(this), false);
-                }));
+        () -> this.swerve.driveToPose8726(AutoConstants.crossKitchenLineNTOBR, SwerveConstants.maxSpeed))
+        .andThen(new WaitUntilCommand(() -> this.swerve.getCurrentCommandName().equals("None")))
+        .finallyDo((interrupted) -> {
+          this.swerve.cancelCurrentCommand();
+          this.indexerSubsystem.stopIndexer();
+          this.runNextCommand(new State.IdleOutake(this), false);
+        }));
     autoChooser.addOption("crossAndScoreOvenNTOBlue", new InstantCommand(
-                () -> this.swerve.driveToPose8726(AutoConstants.crossKitchenLineNTOBB, SwerveConstants.maxSpeed))
-                .andThen(new WaitUntilCommand(() -> this.swerve.getCurrentCommandName().equals("None")))
-                .finallyDo((interrupted) -> {
-                    this.swerve.cancelCurrentCommand();
-                    this.indexerSubsystem.stopIndexer();
-                    this.runNextCommand(new State.IdleOutake(this), false);
-                }));
+        () -> this.swerve.driveToPose8726(AutoConstants.crossKitchenLineNTOBB, SwerveConstants.maxSpeed))
+        .andThen(new WaitUntilCommand(() -> this.swerve.getCurrentCommandName().equals("None")))
+        .finallyDo((interrupted) -> {
+          this.swerve.cancelCurrentCommand();
+          this.indexerSubsystem.stopIndexer();
+          this.runNextCommand(new State.IdleOutake(this), false);
+        }));
 
     NamedCommands.registerCommand(
         "Intake",

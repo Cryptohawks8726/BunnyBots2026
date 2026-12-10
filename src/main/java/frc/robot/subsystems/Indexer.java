@@ -26,6 +26,10 @@ public class Indexer extends StatefulSubsystem {
     private final SparkMax indexerMotorTwo;
     private final SparkMax indexerMotorThree;
 
+    public double oldVoltage1 = 0;
+    public double oldVoltage2 = 0;
+    public double oldVoltage3 = 0;
+
     // Lidars (lidarTwo = outake, lidarOne = intake)
     private final LaserCan lidarOne;
     private final LaserCan lidarTwo;
@@ -60,6 +64,7 @@ public class Indexer extends StatefulSubsystem {
         indexerMotorThree.configure(motorConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
         bangbang.setSetpoint(0.0);
+        bangbang.setTolerance(0);
 
         lidarOne = new LaserCan(IndexerConstants.lidarOneID);
         lidarTwo = new LaserCan(IndexerConstants.lidarTwoID);
@@ -113,6 +118,9 @@ public class Indexer extends StatefulSubsystem {
         runNextCommand(new FunctionalCommand(
                 () -> {
                     wasLidarOne = lidarOneDetects();
+                    oldVoltage1 = 0;
+                    oldVoltage2 = 0;
+                    oldVoltage3 = 0;
                 },
                 () -> {
                     double voltageOneOutput = bangbang.calculate(indexerOneEncoder.getVelocity(),
@@ -120,7 +128,7 @@ public class Indexer extends StatefulSubsystem {
                     double voltageTwoOutput = bangbang.calculate(indexerTwoEncoder.getVelocity(),
                             IndexerConstants.rollerTargetRPM);
                     double voltageThreeOutput = bangbang.calculate(indexerThreeEncoder.getVelocity(),
-                            IndexerConstants.rollerTargetRPM);
+                            IndexerConstants.rollerTargetRPM) * 12 / 20;
 
                     boolean currentLidarOne = lidarOneDetects();
                     boolean currentLidarTwo = lidarTwoDetects();
@@ -135,21 +143,30 @@ public class Indexer extends StatefulSubsystem {
                     wasLidarOne = currentLidarOne;
 
                     // Motor logic
-                    if (counter == 0) {
-                        indexerMotorOne.setVoltage(voltageOneOutput * rollerVoltage);
-                        indexerMotorTwo.setVoltage(voltageTwoOutput * rollerVoltage);
-                        indexerMotorThree.setVoltage(voltageThreeOutput * rollerVoltage);
-                    } else if (counter == 1) {
-                        indexerMotorOne.setVoltage(voltageOneOutput * rollerVoltage);
-                        indexerMotorTwo.setVoltage(voltageTwoOutput * rollerVoltage);
-                        indexerMotorThree.setVoltage(0);
-                    } else if (counter == 2) {
-                        indexerMotorOne.setVoltage(voltageOneOutput * rollerVoltage);
-                        indexerMotorTwo.setVoltage(0);
-                        indexerMotorThree.setVoltage(0);
+                    if (oldVoltage1 == voltageOneOutput && oldVoltage2 == voltageTwoOutput
+                            && oldVoltage3 == voltageThreeOutput) {
+
                     } else {
-                        stopAllMotors();
+
+                        if (counter == 0) {
+                            indexerMotorOne.setVoltage(voltageOneOutput * rollerVoltage);
+                            indexerMotorTwo.setVoltage(voltageTwoOutput * rollerVoltage);
+                            indexerMotorThree.setVoltage(voltageThreeOutput * rollerVoltage);
+                        } else if (counter == 1) {
+                            indexerMotorOne.setVoltage(voltageOneOutput * rollerVoltage);
+                            indexerMotorTwo.setVoltage(voltageTwoOutput * rollerVoltage);
+                            indexerMotorThree.setVoltage(0);
+                        } else if (counter == 2) {
+                            indexerMotorOne.setVoltage(voltageOneOutput * rollerVoltage);
+                            indexerMotorTwo.setVoltage(0);
+                            indexerMotorThree.setVoltage(0);
+                        } else {
+                            stopAllMotors();
+                        }
                     }
+                    oldVoltage1 = voltageOneOutput;
+                    oldVoltage2 = voltageTwoOutput;
+                    oldVoltage3 = voltageThreeOutput;
                 },
                 interrupted -> stopAllMotors(),
                 () -> counter >= 3).withName("Indexer Indexing"), false);

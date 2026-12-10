@@ -188,7 +188,6 @@ public final class Constants {
                 // y axis is offset right (positive) or left
                 // rotation is measured in radians
                 // distance is measured in meters
-                // TODO: UPDATE DURING BOT FABRICATION
                 // Camera position relative to robot center
                 // LL Cam
                 // LL Cam (import edu.wpi.first.math.util.Units;)
@@ -313,10 +312,10 @@ public final class Constants {
                 public static final int lidarOneID = 56;
                 public static final int lidarTwoID = 57;
 
-                public static final double rollerTargetRPM = 1500.0;
-                public static final double rollerVoltage = 7;
+                public static final double rollerTargetRPM = 6500.0;
+                public static final double rollerVoltage = 12;
 
-                public static final double lidarDetection = 100;
+                public static final double lidarDetection = 50;
         }
 
         // CHANGE THESE DURING TESING!
@@ -331,21 +330,21 @@ public final class Constants {
                 public static final double arm_kD = 0.0;
 
                 // Arm
-                public static final double armRaisedPosition = 2.414418674;
+                public static final double armRaisedPosition = 2.418;
                 public static final double armPartialRaisedPosition = 0.0;
-                public static final double armLoweredPosition = -0.55;
+                public static final double armLoweredPosition = -0.655;
 
                 public static final double armConversionFactor = 2 * Math.PI / 1; // replace 1 with gear ratio
 
                 public static final double armTolerance = 0.0;
-                public static final double arm_kG = 6;
+                public static final double arm_kG = 1;
                 public static final double arm_kS = 0.0;
 
                 // Roller
                 public static final double desiredRollerRPM = 2000.0;
                 public static final double acceptedRollerError = 0.0;
                 public static final double rollerVelocityConversionFactor = 1.0 / 1; // replace bottom 1 with gear ratio
-                public static final double rollerVoltage = 6;
+                public static final double rollerVoltage = -10;
 
         }
 

@@ -29,6 +29,8 @@ public class Intake extends StatefulSubsystem {
     // Encoder
     private final AbsoluteEncoder armEncoder;
 
+    public double g = IntakeConstants.arm_kG;
+
     // PID
     private final PIDController armController;
     private final BangBangController rollerController;
@@ -56,6 +58,8 @@ public class Intake extends StatefulSubsystem {
         armEncoderConfig.zeroOffset(0.553);
 
         SparkMaxConfig armConfig = new SparkMaxConfig();
+        armConfig.softLimit.forwardSoftLimitEnabled(false)
+                .reverseSoftLimitEnabled(false);
         armConfig.inverted(false);
         armConfig.apply(armEncoderConfig);
         armConfig.idleMode(IdleMode.kBrake);
@@ -86,7 +90,7 @@ public class Intake extends StatefulSubsystem {
         double armSetpoint = armController.getSetpoint();
 
         // Roller
-        armOutput = (IntakeConstants.arm_kG * Math.cos(armPosition)) + armController
+        armOutput = (g * Math.cos(armPosition)) + armController
                 .calculate(armPosition, armSetpoint);
 
         armOutput += (IntakeConstants.arm_kS * Math.signum(armOutput));
@@ -170,6 +174,14 @@ public class Intake extends StatefulSubsystem {
         return armOutput;
     }
 
+    public double getG() {
+        return g;
+    }
+
+    public void setG(double x) {
+        g = x;
+    }
+
     @Override
     public void initSendable(SendableBuilder builder) {
         super.initSendable(builder);
@@ -182,6 +194,9 @@ public class Intake extends StatefulSubsystem {
         builder.addDoubleProperty("Arm Output", this::getArmOutput, null);
         builder.addDoubleProperty("Arm Position", this::getArmPosition, null);
 
+        builder.addDoubleProperty("MutableValues/kG", this::getG, (d) -> {
+            setG(d);
+        });
     }
 
 }
