@@ -3,6 +3,7 @@ package frc.robot;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
@@ -20,7 +21,7 @@ public class State {
 
     public static Command johnIntakeAutoCommand(RobotContainer robot) {
         final double PROBE_ORBIT_DEG = 15.0;
-        final double PROBE_RADIUS_METERS = 0.9;
+        final double PROBE_RADIUS_METERS = 0.6; // any farther and the camera loses the carrot
         final double REFERENCE_OFFSET_METERS = 0.6;
         final double PARALLEL_TOLERANCE_RAD = Math.toRadians(45);
         final double FOLLOW_THROUGH_METERS = 0.4;
@@ -32,9 +33,11 @@ public class State {
         Command autoSequence = Commands.defer(() -> {
             var opt1 = robot.photonCam.getCarrotSample();
             if (opt1.isEmpty()) {
-                return Commands.none(); 
+                SmartDashboard.putString("Carrot/Auto", "button pressed, but no carrot saved");
+                return Commands.none();
             }
             sample1[0] = opt1.get();
+            SmartDashboard.putString("Carrot/Auto", "going to carrot at " + sample1[0].carrotFieldPos);
             // can't tell which way the carrot is facing, so don't get fancy,
             // just drive up to it slowly
             if (Double.isNaN(sample1[0].estimatedAngleRad)) {
@@ -42,17 +45,12 @@ public class State {
                 Pose2d followThroughPose = carrotPose.transformBy(
                         new Transform2d(FOLLOW_THROUGH_METERS, 0.0, new Rotation2d()));
 
-                return new InstantCommand(() -> {
-                            robot.intakeSubsystem.IntakeArmDown();
-                            robot.intakeSubsystem.toggleRollers();
-                        })
+                // IntakeArmDown already starts the rollers
+                return new InstantCommand(() -> robot.intakeSubsystem.IntakeArmDown())
                         .andThen(new InstantCommand(() -> robot.swerve.driveToPose8726(
                                 carrotPose, SwerveConstants.maxSpeed * SwerveConstants.slowTranslationCoefficient)))
                         .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")))
-                        .andThen(new InstantCommand(() -> {
-                            robot.intakeSubsystem.toggleRollers();
-                            robot.indexerSubsystem.indexerOn();
-                        }))
+                        .andThen(new InstantCommand(() -> robot.indexerSubsystem.indexerOn()))
                         .andThen(new InstantCommand(() -> robot.swerve.driveToPose8726(
                                 followThroughPose, SwerveConstants.maxSpeed * SwerveConstants.slowTranslationCoefficient)))
                         .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")));

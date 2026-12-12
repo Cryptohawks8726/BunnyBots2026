@@ -50,6 +50,7 @@ public class PhotonObjectSource {
     private Optional<CarrotSample> latestSample = Optional.empty();
     private ArrayList<Pose2d> latestCarrotPoses = new ArrayList<>();
     private double lastSeenTimestamp = 0.0; // when the picture was taken, not when we got it
+    private double lastReceivedTime = 0.0; // when we last got a usable carrot
 
     // for debugging, look under SmartDashboard/Carrot/
     private String status = "no frames received yet";
@@ -84,7 +85,8 @@ public class PhotonObjectSource {
             }
         }
 
-        if (now - lastSeenTimestamp > OdometryConstants.staleTimeoutSeconds) {
+        // go by when it arrived, so a camera clock that's a bit behind doesn't wipe good carrots
+        if (now - lastReceivedTime > OdometryConstants.staleTimeoutSeconds) {
             latestSample = Optional.empty();
             latestCarrotPoses = new ArrayList<>();
         }
@@ -170,6 +172,7 @@ public class PhotonObjectSource {
         latestSample = Optional.of(best);
         latestCarrotPoses = detectedPoses;
         lastSeenTimestamp = captureTime;
+        lastReceivedTime = now;
     }
 
     private Optional<CarrotSample> parseTarget(PhotonTrackedTarget target, Pose2d robotPose) {
@@ -224,7 +227,10 @@ public class PhotonObjectSource {
 
             double angularWidthRad = (boxWidthPx / OdometryConstants.imageWidthPixels)
                     * Units.degreesToRadians(OdometryConstants.horizontalFovDegrees);
-            apparentWidthMeters = distanceMeters * angularWidthRad;
+            // the camera sits up high, so use the straight line distance, not the floor distance
+            double slantMeters = Math.hypot(distanceMeters,
+                    robotToCamera.getZ() - OdometryConstants.targetHeightMeters);
+            apparentWidthMeters = slantMeters * angularWidthRad;
 
             // rough guess from how wide the box looks. narrow means it's pointing
             // away from us, wide means it's sideways
