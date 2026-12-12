@@ -15,7 +15,7 @@ import frc.robot.util.Constants.SwerveConstants;
 import frc.robot.util.stateStuff.StateBase;
 import frc.vision.PhotonObjectSource;
 
-//Provide static classes representing robot-wide states here
+// all the robot-wide states live here
 public class State {
 
     public static Command johnIntakeAutoCommand(RobotContainer robot) {
@@ -35,8 +35,8 @@ public class State {
                 return Commands.none(); 
             }
             sample1[0] = opt1.get();
-            // no angle (NaN) means we dont know the carrot's orientation, so skip the orbit and
-            // just drive up to the carrot slowly
+            // can't tell which way the carrot is facing, so don't get fancy,
+            // just drive up to it slowly
             if (Double.isNaN(sample1[0].estimatedAngleRad)) {
                 Pose2d carrotPose = new Pose2d(sample1[0].carrotFieldPos, sample1[0].lineOfSightAngle);
                 Pose2d followThroughPose = carrotPose.transformBy(
@@ -85,7 +85,8 @@ public class State {
                         var opt2 = robot.photonCam.getCarrotSample();
                         if (opt2.isPresent()) {
                             var s2 = opt2.get();
-                            double sign = (s2.apparentWidthMeters > sample1[0].apparentWidthMeters) ? 1.0 : -1.0;
+                            // we swung 15 deg left. if the carrot looks wider now, it's tilted to the right
+                            double sign = (s2.apparentWidthMeters > sample1[0].apparentWidthMeters) ? -1.0 : 1.0;
                             Rotation2d finalAngle = s2.lineOfSightAngle.plus( new Rotation2d(sign * s2.estimatedAngleRad));
 
                             finalCarrotPose[0] = new Pose2d(s2.carrotFieldPos, finalAngle);
@@ -139,7 +140,7 @@ public class State {
     }
 
     public class StateVariables {
-        // Put random variables here and make the codebase look crazy again
+        // random variables go here (try not to make a mess)
     }
 
     public static class Intake extends StateBase {
@@ -153,7 +154,6 @@ public class State {
 
         @Override
         public void onStateEnter() {
-            // john johnson
             robot.swerve.setDefaultCommand(robot.swerveCommander.slowDriveFieldOriented);
             robot.intakeSubsystem.IntakeArmDown();
             robot.indexerSubsystem.indexerOn();
