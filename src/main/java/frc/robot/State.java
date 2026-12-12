@@ -8,6 +8,7 @@ import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.ParallelRaceGroup;
 import edu.wpi.first.wpilibj2.command.WaitCommand;
 import edu.wpi.first.wpilibj2.command.WaitUntilCommand;
+import frc.robot.util.Constants.AutoConstants;
 import frc.robot.util.Constants.OdometryConstants;
 import frc.robot.util.Constants.SwerveConstants;
 import frc.robot.util.stateStuff.StateBase;
@@ -114,214 +115,6 @@ public class State {
                 .withName("Auto Align Oven");
     }
 
-    // This is for autos that go straight to the oven without any intermediate points
-    /*
-    public static Command scoreOvenAutoCommandNoIntermediate(RobotContainer robot, Pose2d ovenScoringPos) {
-        Command autoSequence = new InstantCommand(
-                () -> robot.swerve.driveToPose8726(ovenScoringPos, SwerveConstants.maxSpeed))
-                .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")))
-                .andThen(new WaitUntilCommand(() -> robot.swerve.getPose().getRotation() == ovenScoringPos.getRotation()))
-                .andThen(new InstantCommand(() -> robot.indexerSubsystem.shooter()))
-                .andThen(new WaitUntilCommand(() -> robot.indexerSubsystem.getCurrentCommandName().equals("None")));
-
-        Command cancelOnB = new WaitUntilCommand(() -> StateBase.controller.getBButtonPressed());
-
-        return new ParallelRaceGroup(autoSequence, cancelOnB)
-                .andThen(new InstantCommand(() -> {
-                    robot.swerve.cancelCurrentCommand();
-                    robot.indexerSubsystem.stopIndexer();
-                    robot.runNextCommand(new State.IdleOutake(robot), false);
-                }))
-                .withName("Score Into Oven Finished");
-    }
-    public static Command crossAndScoreOvenNTOBlue(RobotContainer robot, Pose2d crossKitchenLineNTOBB) {
-        Command autoSequence = new InstantCommand(
-                () -> robot.swerve.driveToPose8726(crossKitchenLineNTOBB, SwerveConstants.maxSpeed))
-                .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")))
-                .andThen(new InstantCommand(() -> robot.swerve.driveToPose8726(AutoConstants.ovenScoringPos, SwerveConstants.maxSpeed)))
-                .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")))
-                .andThen(new WaitUntilCommand(() -> robot.swerve.getPose().getRotation() == AutoConstants.ovenScoringPos.getRotation()))
-                .andThen(new InstantCommand(() -> robot.indexerSubsystem.shooter()))
-                .andThen(new WaitUntilCommand(() -> robot.indexerSubsystem.getCurrentCommandName().equals("None")));
-
-        Command cancelOnB = new WaitUntilCommand(() -> StateBase.controller.getBButtonPressed());
-
-        return new ParallelRaceGroup(autoSequence, cancelOnB)
-                .andThen(new InstantCommand(() -> {
-                    robot.swerve.cancelCurrentCommand();
-                    robot.indexerSubsystem.stopIndexer();
-                    robot.runNextCommand(new State.IdleOutake(robot), false);
-                }))
-                .withName("Cross Kitchen Line and Score Into Oven Finished");
-    }
-    public static Command crossAndScoreOvenOCBlue(RobotContainer robot, Pose2d crossKitchenLineOCB) {
-        Command autoSequence = new InstantCommand(
-                () -> robot.swerve.driveToPose8726(crossKitchenLineOCB, SwerveConstants.maxSpeed))
-                .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")))
-                .andThen(new InstantCommand(() -> robot.swerve.driveToPose8726(AutoConstants.ovenScoringPos, SwerveConstants.maxSpeed)))
-                .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")))
-                .andThen(new WaitUntilCommand(() -> robot.swerve.getPose().getRotation() == AutoConstants.ovenScoringPos.getRotation()))
-                .andThen(new InstantCommand(() -> robot.indexerSubsystem.shooter()))
-                .andThen(new WaitUntilCommand(() -> robot.indexerSubsystem.getCurrentCommandName().equals("None")));
-
-        Command cancelOnB = new WaitUntilCommand(() -> StateBase.controller.getBButtonPressed());
-
-        return new ParallelRaceGroup(autoSequence, cancelOnB)
-                .andThen(new InstantCommand(() -> {
-                    robot.swerve.cancelCurrentCommand();
-                    robot.indexerSubsystem.stopIndexer();
-                    robot.runNextCommand(new State.IdleOutake(robot), false);
-                }))
-                .withName("Cross Kitchen Line and Score Into Oven Finished");
-    }
-    public static Command crossAndScoreOvenOCRed(RobotContainer robot, Pose2d crossKitchenLineOCR) {
-        Command autoSequence = new InstantCommand(
-                () -> robot.swerve.driveToPose8726(crossKitchenLineOCR, SwerveConstants.maxSpeed))
-                .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")))
-                .andThen(new InstantCommand(() -> robot.swerve.driveToPose8726(AutoConstants.ovenScoringPos, SwerveConstants.maxSpeed)))
-                .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")))
-                .andThen(new WaitUntilCommand(() -> robot.swerve.getPose().getRotation() == AutoConstants.ovenScoringPos.getRotation()))
-                .andThen(new InstantCommand(() -> robot.indexerSubsystem.shooter()))
-                .andThen(new WaitUntilCommand(() -> robot.indexerSubsystem.getCurrentCommandName().equals("None")));
-
-        Command cancelOnB = new WaitUntilCommand(() -> StateBase.controller.getBButtonPressed());
-
-        return new ParallelRaceGroup(autoSequence, cancelOnB)
-                .andThen(new InstantCommand(() -> {
-                    robot.swerve.cancelCurrentCommand();
-                    robot.indexerSubsystem.stopIndexer();
-                    robot.runNextCommand(new State.IdleOutake(robot), false);
-                }))
-                .withName("Cross Kitchen Line and Score Into Oven Finished");
-    }
-    public static Command crossAndScoreOvenNTORed(RobotContainer robot, Pose2d crossKitchenLineNTOBR) {
-        Command autoSequence = new InstantCommand(
-                () -> robot.swerve.driveToPose8726(crossKitchenLineNTOBR, SwerveConstants.maxSpeed))
-                .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")))
-                .andThen(new InstantCommand(() -> robot.swerve.driveToPose8726(AutoConstants.ovenScoringPos, SwerveConstants.maxSpeed)))
-                .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")))
-                .andThen(new WaitUntilCommand(() -> robot.swerve.getPose().getRotation() == AutoConstants.ovenScoringPos.getRotation()))
-                .andThen(new InstantCommand(() -> robot.indexerSubsystem.shooter()))
-                .andThen(new WaitUntilCommand(() -> robot.indexerSubsystem.getCurrentCommandName().equals("None")));
-
-        Command cancelOnB = new WaitUntilCommand(() -> StateBase.controller.getBButtonPressed());
-
-        return new ParallelRaceGroup(autoSequence, cancelOnB)
-                .andThen(new InstantCommand(() -> {
-                    robot.swerve.cancelCurrentCommand();
-                    robot.indexerSubsystem.stopIndexer();
-                    robot.runNextCommand(new State.IdleOutake(robot), false);
-                }))
-                .withName("Cross Kitchen Line and Score Into Oven Finished");
-    }
-    public static Command crossKitchenLineOCB(RobotContainer robot, Pose2d crossKitchenLinePosOCB) {
-        Command autoSequence = new InstantCommand(
-                () -> robot.swerve.driveToPose8726(crossKitchenLinePosOCB, SwerveConstants.maxSpeed))
-                .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")));
-
-        Command cancelOnB = new WaitUntilCommand(() -> StateBase.controller.getBButtonPressed());
-
-        return new ParallelRaceGroup(autoSequence, cancelOnB)
-                .andThen(new InstantCommand(() -> {
-                    robot.swerve.cancelCurrentCommand();
-                    robot.indexerSubsystem.stopIndexer();
-                    robot.runNextCommand(new State.IdleOutake(robot), false);
-                }))
-                .withName("Cross Kitchen Line Finished");
-    }
-    public static Command crossKitchenLineOCR(RobotContainer robot, Pose2d crossKitchenLinePosOCR) {
-        Command autoSequence = new InstantCommand(
-                () -> robot.swerve.driveToPose8726(crossKitchenLinePosOCR, SwerveConstants.maxSpeed))
-                .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")));
-
-        Command cancelOnB = new WaitUntilCommand(() -> StateBase.controller.getBButtonPressed());
-
-        return new ParallelRaceGroup(autoSequence, cancelOnB)
-                .andThen(new InstantCommand(() -> {
-                    robot.swerve.cancelCurrentCommand();
-                    robot.indexerSubsystem.stopIndexer();
-                    robot.runNextCommand(new State.IdleOutake(robot), false);
-                }))
-                .withName("Cross Kitchen Line Finished");
-    }
-    public static Command crossKitchenLineNTOFB(RobotContainer robot, Pose2d crossKitchenLinePosNTOFB) {
-        Command autoSequence = new InstantCommand(
-                () -> robot.swerve.driveToPose8726(crossKitchenLinePosNTOFB, SwerveConstants.maxSpeed))
-                .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")));
-
-        Command cancelOnB = new WaitUntilCommand(() -> StateBase.controller.getBButtonPressed());
-
-        return new ParallelRaceGroup(autoSequence, cancelOnB)
-                .andThen(new InstantCommand(() -> {
-                    robot.swerve.cancelCurrentCommand();
-                    robot.indexerSubsystem.stopIndexer();
-                    robot.runNextCommand(new State.IdleOutake(robot), false);
-                }))
-                .withName("Cross Kitchen Line Finished");
-    }
-    public static Command crossKitchenLineNTOFR(RobotContainer robot, Pose2d crossKitchenLinePosNTOFR) {
-        Command autoSequence = new InstantCommand(
-                () -> robot.swerve.driveToPose8726(crossKitchenLinePosNTOFR, SwerveConstants.maxSpeed))
-                .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")));
-
-        Command cancelOnB = new WaitUntilCommand(() -> StateBase.controller.getBButtonPressed());
-
-        return new ParallelRaceGroup(autoSequence, cancelOnB)
-                .andThen(new InstantCommand(() -> {
-                    robot.swerve.cancelCurrentCommand();
-                    robot.indexerSubsystem.stopIndexer();
-                    robot.runNextCommand(new State.IdleOutake(robot), false);
-                }))
-                .withName("Cross Kitchen Line Finished");
-    }
-    public static Command crossKitchenLineNTOBB(RobotContainer robot, Pose2d crossKitchenLinePosNTOBB) {
-        Command autoSequence = new InstantCommand(
-                () -> robot.swerve.driveToPose8726(crossKitchenLinePosNTOBB, SwerveConstants.maxSpeed))
-                .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")));
-
-        Command cancelOnB = new WaitUntilCommand(() -> StateBase.controller.getBButtonPressed());
-
-        return new ParallelRaceGroup(autoSequence, cancelOnB)
-                .andThen(new InstantCommand(() -> {
-                    robot.swerve.cancelCurrentCommand();
-                    robot.indexerSubsystem.stopIndexer();
-                    robot.runNextCommand(new State.IdleOutake(robot), false);
-                }))
-                .withName("Cross Kitchen Line Finished");
-    }
-    public static Command crossKitchenLineNTOBR(RobotContainer robot, Pose2d crossKitchenLinePosNTOBR) {
-        Command autoSequence = new InstantCommand(
-                () -> robot.swerve.driveToPose8726(crossKitchenLinePosNTOBR, SwerveConstants.maxSpeed))
-                .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")));
-
-        Command cancelOnB = new WaitUntilCommand(() -> StateBase.controller.getBButtonPressed());
-
-        return new ParallelRaceGroup(autoSequence, cancelOnB)
-                .andThen(new InstantCommand(() -> {
-                    robot.swerve.cancelCurrentCommand();
-                    robot.indexerSubsystem.stopIndexer();
-                    robot.runNextCommand(new State.IdleOutake(robot), false);
-                }))
-                .withName("Cross Kitchen Line Finished");
-    }
-    /*
-    public static Command crossAndKnockCarrotB(RobotContainer robot, Pose2d ___________) {
-        Command autoSequence = new InstantCommand(
-                () -> robot.swerve.driveToPose8726(crossKitchenLinePosNTOBR, SwerveConstants.maxSpeed))
-                .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")));
-
-        Command cancelOnB = new WaitUntilCommand(() -> StateBase.controller.getBButtonPressed());
-
-        return new ParallelRaceGroup(autoSequence, cancelOnB)
-                .andThen(new InstantCommand(() -> {
-                    robot.swerve.cancelCurrentCommand();
-                    robot.indexerSubsystem.stopIndexer();
-                    robot.runNextCommand(new State.IdleOutake(robot), false);
-                }))
-                .withName("Cross Kitchen Line Finished");
-    }
-    */
-
     public class StateVariables {
         // Put random variables here and make the codebase look crazy again
     }
@@ -379,6 +172,7 @@ public class State {
 
     public static class IdleOutake extends StateBase {
         public RobotContainer robot;
+        boolean holding = false;
         public IdleOutake(RobotContainer container) {
             robot = container;
 
@@ -388,6 +182,7 @@ public class State {
         @Override
         public void onStateEnter() {
             robot.swerve.setDefaultCommand(robot.swerveCommander.driveFieldOriented);
+            holding = false;
         }
 
         @Override
@@ -398,19 +193,31 @@ public class State {
             }
 
             if (controller.getLeftBumperButtonPressed()) {
-                robot.runNextCommand(johnOutakeAutoCommand(robot, OdometryConstants.ovenScoringPos), false);
+                robot.runNextCommand(johnOutakeAutoCommand(robot, AutoConstants.ovenScoringPos), false);
                 return;
             }
 
-            if (controller.getRightTriggerPressed()) {
-                if(robot.indexerSubsystem.getCurrentCommandName().equals("None"))
-                {
+            // if (controller.getRightTriggerPressed()) {
+            //     if(robot.indexerSubsystem.getCurrentCommandName().equals("None"))
+            //     {
                     
-                robot.indexerSubsystem.shooter();
-                }
-                else{
-                    robot.indexerSubsystem.cancelCurrentCommand();
-                }
+                // robot.indexerSubsystem.shooter();
+            //     }
+            //     else{
+            //         robot.indexerSubsystem.cancelCurrentCommand();
+            //     }
+            // }
+
+            if(controller.getRightTriggerHeld() && holding == false)
+            {
+                robot.indexerSubsystem.shooterHeld();
+                holding = true;
+            }
+
+            if(!controller.getRightTriggerHeld() && holding == true)
+            {
+                robot.indexerSubsystem.cancelCurrentCommand();
+                holding = false;
             }
 
             if (controller.getBButtonPressed()) {
@@ -422,6 +229,7 @@ public class State {
         @Override
         public void onStateExit() {
             robot.swerve.cancelCurrentCommand();
+            robot.indexerSubsystem.cancelCurrentCommand();
         }
     }
 }

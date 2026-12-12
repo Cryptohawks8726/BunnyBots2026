@@ -114,6 +114,42 @@ public class Indexer extends StatefulSubsystem {
                 .withName("Indexer Outtake"), false);
     }
 
+    public void shooterHeld() {
+        runNextCommand(new FunctionalCommand(
+                () -> {
+                    wasLidarTwo = lidarTwoDetects();
+                },
+                () -> {
+                    double voltageShooterOutput = bangbang.calculate(shooterEncoder.getVelocity(),
+                            IndexerConstants.rollerTargetRPM);
+                    double voltageOneOutput = bangbang.calculate(indexerOneEncoder.getVelocity(),
+                            IndexerConstants.rollerTargetRPM);
+                    double voltageTwoOutput = bangbang.calculate(indexerTwoEncoder.getVelocity(),
+                            IndexerConstants.rollerTargetRPM);
+                    double voltageThreeOutput = bangbang.calculate(indexerThreeEncoder.getVelocity(),
+                            IndexerConstants.rollerTargetRPM);
+
+                    shooterMotor.setVoltage(voltageShooterOutput * rollerVoltage);
+                    indexerMotorOne.setVoltage(voltageOneOutput * rollerVoltage);
+                    indexerMotorTwo.setVoltage(voltageTwoOutput * rollerVoltage);
+                    indexerMotorThree.setVoltage(voltageThreeOutput * rollerVoltage);
+
+                    boolean currentLidarTwo = lidarTwoDetects();
+                    if (!currentLidarTwo && wasLidarTwo) {
+                        counter = Math.max(0, counter - 1);
+                    }
+                    wasLidarTwo = currentLidarTwo;
+                },
+                interrupted -> {},
+                () -> false).andThen(new InstantCommand(() -> {
+                    shooterMotor.setVoltage(rollerVoltage);
+                    indexerMotorThree.setVoltage(rollerVoltage);
+                }))
+                .andThen(new WaitCommand(1))
+                .finallyDo(this::stopAllMotors)
+                .withName("Indexer Outtake"), false);
+    }
+
     public void indexerOn() {
         runNextCommand(new FunctionalCommand(
                 () -> {

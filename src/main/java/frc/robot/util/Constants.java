@@ -76,8 +76,8 @@ public final class Constants {
                  */
 
                 public static final Pose2d ovenScoringPos = currentAlliance == Alliance.Blue
-                                ? new Pose2d(0.458, 3.073, Rotation2d.fromDegrees(-90))
-                                : new Pose2d(16.084, 3.073, Rotation2d.fromDegrees(-90));
+                                ? new Pose2d(0.4572, 3.09959375, Rotation2d.fromDegrees(-90))
+                                : new Pose2d(16.10397084, 3.09959375, Rotation2d.fromDegrees(-90));
 
                 // every crossKitchenLine auto moves the robot forward pass the kitchen line
                 public static final Pose2d crossKitchenLineOCB = new Pose2d(3.7750, 7.5374, new Rotation2d(0)); // OCB
@@ -225,79 +225,10 @@ public final class Constants {
                 // Camera calibration, from the camera's stream resolution and field of view.
                 // TODO: calibrate these. Until they are set, locating game pieces returns
                 // empty.
-                public static final double imageWidthPixels = 1126.25;
-                public static final double imageHeightPixels = 1137.63;
-                public static final double horizontalFovDegrees =59.22;
+                public static final double imageWidthPixels = 1280.0;
+                public static final double imageHeightPixels = 720.0;
+                public static final double horizontalFovDegrees = 59.22;
                 public static final double verticalFovDegrees = 35.12;
-
-                // POSES:
-                public static final Pose2d ovenScoringPos = currentAlliance == Alliance.Blue ? new Pose2d()
-                                : new Pose2d();
-
-                /*
-                 * all of the points under this comment are specific starting points for autos
-                 * - OutboundCorner (Blue) = (3.1369, 7.112)
-                 * - OutboundCorner (Red) = (13.335438, 7.143750)
-                 * - NextToOvenForward (Blue) = (1.912487, 2.680494)
-                 * - NextToOvenForward (Red) = (14.585252, 2.655094)
-                 * - NextToOvenBackward (Blue) = (0, 2.677319)
-                 * - NextToOvenBackward (Red) = (16.502952, 2.677319)
-                 * )
-                 */
-                public static final Pose2d outboundCornerBlueFinalPos = currentAlliance == Alliance.Blue ? new Pose2d()
-                                : new Pose2d();
-                public static final Pose2d outboundCornerRedFinalPos = currentAlliance == Alliance.Blue ? new Pose2d()
-                                : new Pose2d();
-                public static final Pose2d nextToOvenForwardBlueFinalPos = currentAlliance == Alliance.Blue
-                                ? new Pose2d()
-                                : new Pose2d();
-                public static final Pose2d nextToOvenForwardRedFinalPos = currentAlliance == Alliance.Blue
-                                ? new Pose2d()
-                                : new Pose2d();
-                public static final Pose2d nextToOvenBackwardBlueFinalPos = currentAlliance == Alliance.Blue
-                                ? new Pose2d()
-                                : new Pose2d();
-                public static final Pose2d nextToOvenBackwardRedFinalPos = currentAlliance == Alliance.Blue
-                                ? new Pose2d()
-                                : new Pose2d();
-
-                /*
-                 * The next points are the coordinates of the different carrots on the field at
-                 * the start
-                 * - Blue Carrot 1 = NEED TO FIND
-                 * - Blue Carrot 2 = NEED TO FIND
-                 * - Blue Carrot 3 = NEED TO FIND
-                 * - Blue Carrot 4 = NEED TO FIND
-                 * - Blue Carrot 5 = NEED TO FIND
-                 * 
-                 * - Red Carrot 1 = NEED TO FIND
-                 * - Red Carrot 2 = NEED TO FIND
-                 * - Red Carrot 3 = NEED TO FIND
-                 * - Red Carrot 4 = NEED TO FIND
-                 * - Red Carrot 5 = NEED TO FIND
-                 */
-
-                public static final Pose2d blueCarrot1Pos = currentAlliance == Alliance.Blue ? new Pose2d()
-                                : new Pose2d();
-                public static final Pose2d blueCarrot2Pos = currentAlliance == Alliance.Blue ? new Pose2d()
-                                : new Pose2d();
-                public static final Pose2d blueCarrot3Pos = currentAlliance == Alliance.Blue ? new Pose2d()
-                                : new Pose2d();
-                public static final Pose2d blueCarrot4Pos = currentAlliance == Alliance.Blue ? new Pose2d()
-                                : new Pose2d();
-                public static final Pose2d blueCarrot5Pos = currentAlliance == Alliance.Blue ? new Pose2d()
-                                : new Pose2d();
-                public static final Pose2d redCarrot1Pos = currentAlliance == Alliance.Blue ? new Pose2d()
-                                : new Pose2d();
-                public static final Pose2d redCarrot2Pos = currentAlliance == Alliance.Blue ? new Pose2d()
-                                : new Pose2d();
-                public static final Pose2d redCarrot3Pos = currentAlliance == Alliance.Blue ? new Pose2d()
-                                : new Pose2d();
-                public static final Pose2d redCarrot4Pos = currentAlliance == Alliance.Blue ? new Pose2d()
-                                : new Pose2d();
-                public static final Pose2d redCarrot5Pos = currentAlliance == Alliance.Blue ? new Pose2d()
-                                : new Pose2d();
-
         }
 
         public static final class IndexerConstants { // TODO: CHANGE ALL IDS
