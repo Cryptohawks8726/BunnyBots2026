@@ -2,6 +2,7 @@ package frc.robot;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
@@ -21,7 +22,8 @@ public class State {
         final double PROBE_ORBIT_DEG = 15.0;
         final double PROBE_RADIUS_METERS = 0.9;
         final double REFERENCE_OFFSET_METERS = 0.6;
-        final double PARALLEL_TOLERANCE_RAD = Math.toRadians(10.0);
+        final double PARALLEL_TOLERANCE_RAD = Math.toRadians(45);
+        final double FOLLOW_THROUGH_METERS = 0.4;
 
         final PhotonObjectSource.CarrotSample[] sample1 = new PhotonObjectSource.CarrotSample[1];
         final Pose2d[] finalRefPose = new Pose2d[1];
@@ -37,13 +39,22 @@ public class State {
             // just drive up to the carrot slowly
             if (Double.isNaN(sample1[0].estimatedAngleRad)) {
                 Pose2d carrotPose = new Pose2d(sample1[0].carrotFieldPos, sample1[0].lineOfSightAngle);
+                Pose2d followThroughPose = carrotPose.transformBy(
+                        new Transform2d(FOLLOW_THROUGH_METERS, 0.0, new Rotation2d()));
 
                 return new InstantCommand(() -> {
                             robot.intakeSubsystem.IntakeArmDown();
-                            robot.indexerSubsystem.indexerOn();
+                            robot.intakeSubsystem.toggleRollers();
                         })
                         .andThen(new InstantCommand(() -> robot.swerve.driveToPose8726(
                                 carrotPose, SwerveConstants.maxSpeed * SwerveConstants.slowTranslationCoefficient)))
+                        .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")))
+                        .andThen(new InstantCommand(() -> {
+                            robot.intakeSubsystem.toggleRollers();
+                            robot.indexerSubsystem.indexerOn();
+                        }))
+                        .andThen(new InstantCommand(() -> robot.swerve.driveToPose8726(
+                                followThroughPose, SwerveConstants.maxSpeed * SwerveConstants.slowTranslationCoefficient)))
                         .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")));
             }
 

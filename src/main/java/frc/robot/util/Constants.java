@@ -234,7 +234,7 @@ public final class Constants {
                 public static final double imageHeightPixels = 720.0;
                 public static final double horizontalFovDegrees = 59.22;
                 public static final double verticalFovDegrees = 35.12;
-                public static final boolean enableOrientationEstimate = false;
+                public static final boolean enableOrientationEstimate = true; 
         }
 
         public static final class IndexerConstants { // TODO: CHANGE ALL IDS
