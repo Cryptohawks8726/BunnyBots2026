@@ -76,11 +76,11 @@ public final class Constants {
                  */
 
                 public static final Pose2d ovenScoringPos = currentAlliance == Alliance.Blue
-                                ? new Pose2d(0.0, 0.0, new Rotation2d(-90.0))
-                                : new Pose2d(0.0, 0.0, new Rotation2d(270.0)); // the 0.0's are placeholders
+                                ? new Pose2d(0.458, 3.073, Rotation2d.fromDegrees(-90))
+                                : new Pose2d(16.084, 3.073, Rotation2d.fromDegrees(-90));
 
                 // every crossKitchenLine auto moves the robot forward pass the kitchen line
-                public static final Pose2d crossKitchenLineOCB = new Pose2d(4.1369, 7.112, new Rotation2d(0)); // OCB
+                public static final Pose2d crossKitchenLineOCB = new Pose2d(3.7750, 7.5374, new Rotation2d(0)); // OCB
                                                                                                                // and
                                                                                                                // OCR
                                                                                                                // autos
@@ -88,8 +88,8 @@ public final class Constants {
                                                                                                                // forward
                                                                                                                // one
                                                                                                                // meter
-                public static final Pose2d crossKitchenLineOCR = new Pose2d(12.335438, 7.143750, new Rotation2d(0));
-                public static final Pose2d crossKitchenLineNTOFB = new Pose2d(2.912487, 2.680494, new Rotation2d(0)); // NTOFB
+                public static final Pose2d crossKitchenLineOCR = new Pose2d(12.7660, 7.5374, new Rotation2d(Math.PI));
+                public static final Pose2d crossKitchenLineNTOFB = new Pose2d(2.5177, 3.0932, new Rotation2d(0)); // NTOFB
                                                                                                                       // and
                                                                                                                       // NTOFR
                                                                                                                       // autos
@@ -97,8 +97,8 @@ public final class Constants {
                                                                                                                       // forward
                                                                                                                       // one
                                                                                                                       // meter
-                public static final Pose2d crossKitchenLineNTOFR = new Pose2d(13.585252, 2.655094, new Rotation2d(0));
-                public static final Pose2d crossKitchenLineNTOBB = new Pose2d(3.0, 2.677319, new Rotation2d(0)); // NTOBB
+                public static final Pose2d crossKitchenLineNTOFR = new Pose2d(14.0233, 3.0932, new Rotation2d(Math.PI));
+                public static final Pose2d crossKitchenLineNTOBB = new Pose2d(2.5177, 3.0932, new Rotation2d(0)); // NTOBB
                                                                                                                  // and
                                                                                                                  // NTOBR
                                                                                                                  // autos
@@ -106,7 +106,7 @@ public final class Constants {
                                                                                                                  // forward
                                                                                                                  // three
                                                                                                                  // meters
-                public static final Pose2d crossKitchenLineNTOBR = new Pose2d(13.502952, 2.677319, new Rotation2d(0));
+                public static final Pose2d crossKitchenLineNTOBR = new Pose2d(14.0233, 3.0932, new Rotation2d(Math.PI));
 
                 // intermediate points for getting to the oven
 
