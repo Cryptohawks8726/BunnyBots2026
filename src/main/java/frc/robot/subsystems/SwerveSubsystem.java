@@ -142,7 +142,7 @@ public class SwerveSubsystem extends StatefulSubsystem {
 
     // Set alliance-relative rotation.
     swerveDrive.setGyro(
-        new Rotation3d(0, 0, DriverStation.getAlliance().orElseGet(() -> Alliance.Blue) == Alliance.Blue ? Units.degreesToRadians(180) : Units.degreesToRadians(0)));
+        new Rotation3d(0, 0, DriverStation.getAlliance().orElseGet(() -> Constants.currentAlliance) == Alliance.Blue ? Units.degreesToRadians(0) : Units.degreesToRadians(180)));
   }
 
   /**
@@ -228,11 +228,9 @@ public class SwerveSubsystem extends StatefulSubsystem {
             // This will flip the path being followed to the red side of the field.
             // THE ORIGIN WILL REMAIN ON THE BLUE SIDE
 
-            var alliance = DriverStation.getAlliance();
-            if (alliance.isPresent()) {
-              return alliance.get() == DriverStation.Alliance.Red;
-            }
-            return false;
+            var alliance = Constants.currentAlliance;
+              return alliance == DriverStation.Alliance.Red;
+            
           },
           this
       // Reference to this subsystem to set requirements
@@ -602,8 +600,8 @@ public class SwerveSubsystem extends StatefulSubsystem {
         () -> {
           Pose2d currentPose = swerveDrive.getPose();
 
-          double xPIDSpeed = swerveXPositionPID.calculate(currentPose.getX());
-          double yPIDSpeed = swerveYPositionPID.calculate(currentPose.getY());
+          double xPIDSpeed = -swerveXPositionPID.calculate(currentPose.getX());
+          double yPIDSpeed = -swerveYPositionPID.calculate(currentPose.getY());
           double thetaPIDSpeed = swerveThetaPositionPID.getP() * calculateAbsoluteRotationError();
 
           SmartDashboard.putNumber("X Autodrive Speed", xPIDSpeed);
