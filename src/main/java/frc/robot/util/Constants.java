@@ -209,27 +209,32 @@ public final class Constants {
                                                 0 // yaw (left or right)
                                 ));
 
-                // Other object detection stuff
+                              // Other object detection stuff
                 public static final int pipelineIndex = 0;
 
                 public static final double minConfidence = 0.5;
                 public static final int targetClassId = 0;
                 public static final double minBoxAreaPixels = 10;
 
+                public static final double minRangeMeters = 0.1;
+                public static final double maxRangeMeters = 6.0;
+
+                // how much pose history we keep for latency comp
+                public static final double poseHistorySeconds = 1.5;
                 public static final double futureTimestampToleranceSeconds = 0.05;
                 public static final double staleTimeoutSeconds = 0.5;
 
                 // Height of the center of the object above the floor, in meters.
                 public static final double targetHeightMeters = 0.0762;
 
-                // Camera calibration, from the camera's stream resolution and field of view.
-                // TODO: calibrate these. Until they are set, locating game pieces returns
-                // empty.
-                public static final double imageWidthPixels = 1126.25;
-                public static final double imageHeightPixels = 1137.63;
-                public static final double horizontalFovDegrees =59.22;
-                public static final double verticalFovDegrees = 35.12;
+                // angle from the box width is a weak guess, leave off unless tested
+                public static final boolean enableOrientationEstimate = false;
 
+                // LifeCam HD-3000 at 1280x720 (these used to be the focal lengths by mistake)
+                public static final double imageWidthPixels = 1280;
+                public static final double imageHeightPixels = 720;
+                public static final double horizontalFovDegrees = 59.22;
+                public static final double verticalFovDegrees = 35.12;
                 // POSES:
                 public static final Pose2d ovenScoringPos = currentAlliance == Alliance.Blue ? new Pose2d()
                                 : new Pose2d();
