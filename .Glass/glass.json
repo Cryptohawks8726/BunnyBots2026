@@ -3,6 +3,9 @@
     "Persistent Values": {
       "open": false
     },
+    "Transitory Values": {
+      "open": false
+    },
     "transitory": {
       "SmartDashboard": {
         "Subsystems": {
@@ -29,7 +32,7 @@
         "open": true,
         "swerve": {
           "modules": {
-            "backleft": {
+            "frontright": {
               "open": true
             },
             "open": true

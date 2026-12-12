@@ -55,14 +55,14 @@ public class Intake extends StatefulSubsystem {
                 .positionConversionFactor(IntakeConstants.armConversionFactor);
         armEncoderConfig.inverted(true);
         armEncoderConfig.positionConversionFactor(IntakeConstants.armConversionFactor);
-        armEncoderConfig.zeroOffset(0.553);
+        armEncoderConfig.zeroOffset(0.3560699);
 
         SparkMaxConfig armConfig = new SparkMaxConfig();
         armConfig.softLimit.forwardSoftLimitEnabled(false)
                 .reverseSoftLimitEnabled(false);
         armConfig.inverted(false);
         armConfig.apply(armEncoderConfig);
-        armConfig.idleMode(IdleMode.kBrake);
+        armConfig.idleMode(IdleMode.kCoast);
         armMotor.configure(armConfig, ResetMode.kNoResetSafeParameters, PersistMode.kPersistParameters);
 
         armController.setTolerance(IntakeConstants.armTolerance);

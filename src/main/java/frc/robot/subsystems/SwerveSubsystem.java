@@ -142,7 +142,7 @@ public class SwerveSubsystem extends StatefulSubsystem {
 
     // Set alliance-relative rotation.
     swerveDrive.setGyro(
-        new Rotation3d(0, 0, DriverStation.getAlliance().orElseGet(() -> Alliance.Blue) == Alliance.Blue ? Units.degreesToRadians(0) : Units.degreesToRadians(180)));
+        new Rotation3d(0, 0, DriverStation.getAlliance().orElseGet(() -> Alliance.Blue) == Alliance.Blue ? Units.degreesToRadians(180) : Units.degreesToRadians(0)));
   }
 
   /**

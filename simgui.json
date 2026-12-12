@@ -15,7 +15,8 @@
       "/SmartDashboard/Pigeon 2 (v6) [1]": "Gyro",
       "/SmartDashboard/Subsystems/Intake Subsystem/MutableValues/IntakeArmPID": "PIDController",
       "/SmartDashboard/Swerve Drive": "Alerts",
-      "/SmartDashboard/The Limelight/Field Visualization": "Field2d"
+      "/SmartDashboard/The Limelight/Field Visualization": "Field2d",
+      "/SmartDashboard/limelight-april/Field Visualization": "Field2d"
     },
     "windows": {
       "/SmartDashboard/Field": {
@@ -32,9 +33,6 @@
     }
   },
   "NetworkTables": {
-    "Persistent Values": {
-      "open": false
-    },
     "transitory": {
       "Pose3d##v_BlueHub": {
         "open": true
@@ -81,6 +79,17 @@
   "NetworkTables Info": {
     "Clients": {
       "open": true
+    },
+    "Connections": {
+      "open": true
+    },
+    "Server": {
+      "Publishers": {
+        "open": true
+      },
+      "Subscribers": {
+        "open": true
+      }
     },
     "visible": true
   }

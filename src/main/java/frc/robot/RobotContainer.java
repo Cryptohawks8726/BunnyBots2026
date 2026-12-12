@@ -5,9 +5,12 @@
 package frc.robot;
 
 import java.io.File;
+import java.util.ArrayList;
 
 import com.pathplanner.lib.auto.NamedCommands;
 
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Filesystem;
@@ -52,7 +55,7 @@ public class RobotContainer extends StatefulSubsystem {
       new File(Filesystem.getDeployDirectory(), "swerveDirectory"));
   // Reference the command manager when actually commanding the swerve
   public final SwerveCommandManager swerveCommander = new SwerveCommandManager(swerve);
-  public final ExampleSubsystem exampleSubsystem = new ExampleSubsystem();
+  // public final ExampleSubsystem exampleSubsystem = new ExampleSubsystem();
   public final Indexer indexerSubsystem = new Indexer();
   public final Intake intakeSubsystem = new Intake();
 
@@ -62,7 +65,7 @@ public class RobotContainer extends StatefulSubsystem {
       OdometryConstants.ll1rollOffset, OdometryConstants.ll1pitchOffset,
       OdometryConstants.ll1yawOffset);
 
-  public final PhotonObjectSource photonCam = new PhotonObjectSource("Obj Detector", swerve,
+  public final PhotonObjectSource photonCam = new PhotonObjectSource("ObjDetect", swerve,
       OdometryConstants.pv1Offset);
 
   public RobotContainer() {
@@ -221,16 +224,11 @@ public class RobotContainer extends StatefulSubsystem {
           this.runNextCommand(new State.IdleOutake(this), false);
         }));
 
-    NamedCommands.registerCommand(
-        "Intake",
-        new InstantCommand(exampleSubsystem::startExampleCommand)
-            .andThen(new WaitCommand(3))
-            .andThen(new InstantCommand(exampleSubsystem::startExampleCommand)));
-    autoChooser.addOption("johnAuto", new InstantCommand(() -> {
-    }));
-
     SmartDashboard.putData("Auto Chooser", autoChooser);
     SmartDashboard.putData("FieldPointDisplay", new FieldPointDisplay());
+    // ArrayList<Pose2d> testPoints = new ArrayList<Pose2d>();
+    // testPoints.add(new Pose2d(8.2296,4.1148,new Rotation2d()));
+    // FieldPointDisplay.setDisplayPoints(testPoints);
 
     runNextCommand(new State.IdleOutake(this), true);
     putOnDashboard();

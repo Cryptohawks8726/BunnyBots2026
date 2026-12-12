@@ -403,7 +403,14 @@ public class State {
             }
 
             if (controller.getRightTriggerPressed()) {
+                if(robot.indexerSubsystem.getCurrentCommandName().equals("None"))
+                {
+                    
                 robot.indexerSubsystem.shooter();
+                }
+                else{
+                    robot.indexerSubsystem.cancelCurrentCommand();
+                }
             }
 
             if (controller.getBButtonPressed()) {

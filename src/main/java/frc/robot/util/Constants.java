@@ -35,8 +35,8 @@ public final class Constants {
 
         public static final boolean demoMode = false;
         // CHANGE BEFORE MATCHES!!!!!
-        public static final Alliance currentAlliance = Alliance.Blue;
-        public static final int preloadCount = 2;
+        public static final Alliance currentAlliance = Alliance.Red;
+        public static final int preloadCount = 0;
 
         public static final AprilTagFieldLayout aprilTagLayout = AprilTagMapLoader.getTagFieldLayout();
 
@@ -213,8 +213,8 @@ public final class Constants {
                 public static final int pipelineIndex = 0;
 
                 public static final double minConfidence = 0.5;
-                public static final int targetClassId = -1;
-                public static final double minBoxAreaPixels = 0.0;
+                public static final int targetClassId = 0;
+                public static final double minBoxAreaPixels = 10;
 
                 public static final double futureTimestampToleranceSeconds = 0.05;
                 public static final double staleTimeoutSeconds = 0.5;
@@ -225,10 +225,10 @@ public final class Constants {
                 // Camera calibration, from the camera's stream resolution and field of view.
                 // TODO: calibrate these. Until they are set, locating game pieces returns
                 // empty.
-                public static final double imageWidthPixels = 0.0;
-                public static final double imageHeightPixels = 0.0;
-                public static final double horizontalFovDegrees = 0.0;
-                public static final double verticalFovDegrees = 0.0;
+                public static final double imageWidthPixels = 1126.25;
+                public static final double imageHeightPixels = 1137.63;
+                public static final double horizontalFovDegrees =59.22;
+                public static final double verticalFovDegrees = 35.12;
 
                 // POSES:
                 public static final Pose2d ovenScoringPos = currentAlliance == Alliance.Blue ? new Pose2d()
@@ -325,19 +325,19 @@ public final class Constants {
                 public static final int rollerMotorID = 55;
 
                 // PID
-                public static final double arm_kP = 5.0;
+                public static final double arm_kP = 10;
                 public static final double arm_kI = 0.0;
-                public static final double arm_kD = 0.0;
+                public static final double arm_kD = 1;
 
                 // Arm
-                public static final double armRaisedPosition = 2.418;
+                public static final double armRaisedPosition = 2.188;
                 public static final double armPartialRaisedPosition = 0.0;
-                public static final double armLoweredPosition = -0.655;
+                public static final double armLoweredPosition = -0.7675;
 
                 public static final double armConversionFactor = 2 * Math.PI / 1; // replace 1 with gear ratio
 
                 public static final double armTolerance = 0.0;
-                public static final double arm_kG = 1;
+                public static final double arm_kG = 0.3;
                 public static final double arm_kS = 0.0;
 
                 // Roller

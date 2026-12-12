@@ -109,7 +109,7 @@ public class Indexer extends StatefulSubsystem {
                     shooterMotor.setVoltage(rollerVoltage);
                     indexerMotorThree.setVoltage(rollerVoltage);
                 }))
-                .andThen(new WaitCommand(1))
+                .andThen(new WaitCommand(3))
                 .finallyDo(this::stopAllMotors)
                 .withName("Indexer Outtake"), false);
     }
@@ -133,6 +133,11 @@ public class Indexer extends StatefulSubsystem {
                     boolean currentLidarOne = lidarOneDetects();
                     boolean currentLidarTwo = lidarTwoDetects();
 
+                    if(!currentLidarTwo && counter > 0)
+                    {
+                        counter = 0;
+                    }
+
                     if (counter == 0 && currentLidarTwo) {
                         counter = 1;
                     } else if (counter == 1 && wasLidarOne && !currentLidarOne) {
@@ -143,27 +148,30 @@ public class Indexer extends StatefulSubsystem {
                     wasLidarOne = currentLidarOne;
 
                     // Motor logic
-                    if (oldVoltage1 == voltageOneOutput && oldVoltage2 == voltageTwoOutput
-                            && oldVoltage3 == voltageThreeOutput) {
+                    // if (oldVoltage1 == voltageOneOutput && oldVoltage2 == voltageTwoOutput
+                    //         && oldVoltage3 == voltageThreeOutput) {
 
-                    } else {
+                    // } else {
 
                         if (counter == 0) {
                             indexerMotorOne.setVoltage(voltageOneOutput * rollerVoltage);
                             indexerMotorTwo.setVoltage(voltageTwoOutput * rollerVoltage);
                             indexerMotorThree.setVoltage(voltageThreeOutput * rollerVoltage);
+                            shooterMotor.setVoltage(-6);
                         } else if (counter == 1) {
                             indexerMotorOne.setVoltage(voltageOneOutput * rollerVoltage);
                             indexerMotorTwo.setVoltage(voltageTwoOutput * rollerVoltage);
                             indexerMotorThree.setVoltage(0);
+                            shooterMotor.setVoltage(0);
                         } else if (counter == 2) {
                             indexerMotorOne.setVoltage(voltageOneOutput * rollerVoltage);
                             indexerMotorTwo.setVoltage(0);
                             indexerMotorThree.setVoltage(0);
+                            shooterMotor.setVoltage(0);
                         } else {
                             stopAllMotors();
                         }
-                    }
+                    // }
                     oldVoltage1 = voltageOneOutput;
                     oldVoltage2 = voltageTwoOutput;
                     oldVoltage3 = voltageThreeOutput;
@@ -213,6 +221,14 @@ public class Indexer extends StatefulSubsystem {
 
     public void setLocalCounter(double newCounter) {
         counter = (double) newCounter;
+        if(counter > 3)
+        {
+            counter = 3;
+        }
+        if(counter < 0)
+        {
+            counter = 0;
+        }
     }
 
     @Override
