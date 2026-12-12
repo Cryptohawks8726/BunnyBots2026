@@ -23,6 +23,7 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.interpolation.TimeInterpolatableBuffer;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.util.Units;
@@ -43,6 +44,8 @@ import frc.vision.OdometrySource.VisionException;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.NavigableMap;
+import java.util.Optional;
 import java.util.function.Supplier;
 import swervelib.SwerveController;
 import swervelib.SwerveDrive;
@@ -163,7 +166,7 @@ public class SwerveSubsystem extends StatefulSubsystem {
     super.initSendable(builder);
   }
 
-  @Override
+   @Override
   public void periodic() {
     // Read from odometry sources
     for (OdometrySource s : odometrySources) {
@@ -175,6 +178,7 @@ public class SwerveSubsystem extends StatefulSubsystem {
     }
 
     super.periodic();
+    poseHistory.addSample(Timer.getFPGATimestamp(), getPose());
   }
 
   @Override
@@ -422,6 +426,45 @@ public class SwerveSubsystem extends StatefulSubsystem {
     }
   }
 
+    // pose history for latency comp on the object detector
+  private final TimeInterpolatableBuffer<Pose2d> poseHistory =
+      TimeInterpolatableBuffer.createBuffer(Constants.OdometryConstants.poseHistorySeconds);
+
+  /**
+   * Robot pose at a past FPGA timestamp, or empty if that time isnt in our history.
+   * We keep our own buffer because PoseEstimator.sampleAt() clamps to the oldest/newest
+   * sample instead of failing, so a bad timestamp would quietly give the wrong pose.
+   */
+  public Optional<Pose2d> getPoseAt(double timestampSeconds) {
+    if (!Double.isFinite(timestampSeconds)) {
+      return Optional.empty();
+    }
+
+    NavigableMap<Double, Pose2d> history = poseHistory.getInternalBuffer();
+    if (history.isEmpty()) {
+      return Optional.empty();
+    }
+
+    double oldest = history.firstKey();
+    double newest = history.lastKey();
+    double now = Timer.getFPGATimestamp();
+
+    // older than anything we saved
+    if (timestampSeconds < oldest) {
+      return Optional.empty();
+    }
+
+    // newer than our last sample (we only sample once a loop), current pose is the best guess.
+    // too far in the future means the clocks are off so dont trust it
+    if (timestampSeconds > newest) {
+      if (timestampSeconds <= now + Constants.OdometryConstants.futureTimestampToleranceSeconds) {
+        return Optional.of(getPose());
+      }
+      return Optional.empty();
+    }
+
+    return poseHistory.getSample(timestampSeconds);
+  }
   /**
    * Set chassis speeds with closed-loop velocity control.
    *

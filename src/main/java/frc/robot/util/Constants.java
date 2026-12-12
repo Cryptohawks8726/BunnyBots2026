@@ -209,13 +209,18 @@ public final class Constants {
                                                 0 // yaw (left or right)
                                 ));
 
-                // Other object detection stuff
+                              // Other object detection stuff
                 public static final int pipelineIndex = 0;
 
                 public static final double minConfidence = 0.5;
                 public static final int targetClassId = 0;
                 public static final double minBoxAreaPixels = 10;
 
+                public static final double minRangeMeters = 0.1;
+                public static final double maxRangeMeters = 6.0;
+
+                // how much pose history we keep for latency comp
+                public static final double poseHistorySeconds = 1.5;
                 public static final double futureTimestampToleranceSeconds = 0.05;
                 public static final double staleTimeoutSeconds = 0.5;
 
@@ -229,6 +234,7 @@ public final class Constants {
                 public static final double imageHeightPixels = 720.0;
                 public static final double horizontalFovDegrees = 59.22;
                 public static final double verticalFovDegrees = 35.12;
+                public static final boolean enableOrientationEstimate = false;
         }
 
         public static final class IndexerConstants { // TODO: CHANGE ALL IDS

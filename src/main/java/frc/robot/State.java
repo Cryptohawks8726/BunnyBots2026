@@ -33,6 +33,19 @@ public class State {
                 return Commands.none(); 
             }
             sample1[0] = opt1.get();
+            // no angle (NaN) means we dont know the carrot's orientation, so skip the orbit and
+            // just drive up to the carrot slowly
+            if (Double.isNaN(sample1[0].estimatedAngleRad)) {
+                Pose2d carrotPose = new Pose2d(sample1[0].carrotFieldPos, sample1[0].lineOfSightAngle);
+
+                return new InstantCommand(() -> {
+                            robot.intakeSubsystem.IntakeArmDown();
+                            robot.indexerSubsystem.indexerOn();
+                        })
+                        .andThen(new InstantCommand(() -> robot.swerve.driveToPose8726(
+                                carrotPose, SwerveConstants.maxSpeed * SwerveConstants.slowTranslationCoefficient)))
+                        .andThen(new WaitUntilCommand(() -> robot.swerve.getCurrentCommandName().equals("None")));
+            }
 
             if (sample1[0].estimatedAngleRad <= PARALLEL_TOLERANCE_RAD) {
                 Pose2d refPose = PhotonObjectSource.buildOffsetPose(
@@ -62,8 +75,7 @@ public class State {
                         if (opt2.isPresent()) {
                             var s2 = opt2.get();
                             double sign = (s2.apparentWidthMeters > sample1[0].apparentWidthMeters) ? 1.0 : -1.0;
-                            Rotation2d finalAngle = s2.lineOfSightAngle.plus(
-                                    new Rotation2d(sign * s2.estimatedAngleRad));
+                            Rotation2d finalAngle = s2.lineOfSightAngle.plus( new Rotation2d(sign * s2.estimatedAngleRad));
 
                             finalCarrotPose[0] = new Pose2d(s2.carrotFieldPos, finalAngle);
                             finalRefPose[0] = PhotonObjectSource.buildOffsetPose(
